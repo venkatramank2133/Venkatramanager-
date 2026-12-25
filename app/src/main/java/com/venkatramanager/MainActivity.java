@@ -50,7 +50,7 @@ public class MainActivity extends Activity {
 
         ImageView img = new ImageView(this);
         img.setImageResource(R.drawable.home);
-        img.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        img.setScaleType(ImageView.ScaleType.FIT_XY);
         root.addView(img, new FrameLayout.LayoutParams(-1, -1));
 
         LinearLayout grid = new LinearLayout(this);
@@ -78,7 +78,7 @@ public class MainActivity extends Activity {
         back.setTextColor(0xFFFFFFFF);
         back.setOnClickListener(v -> finish());
         FrameLayout.LayoutParams lp =
-            new FrameLayout.LayoutParams(-2, -2);
+            new FrameLayout.LayoutParams(130, 130);
         lp.gravity = android.view.Gravity.TOP |
             android.view.Gravity.START;
         lp.setMargins(20, 40, 0, 0);
