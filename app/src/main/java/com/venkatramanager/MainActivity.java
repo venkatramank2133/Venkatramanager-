@@ -60,7 +60,8 @@ public class MainActivity extends Activity {
             for (int c = 0; c < 2; c++) {
                 int zone = r * 2 + c;
                 Button btn = new Button(this);
-                btn.setText("");
+                btn.setText("🫀");
+                btn.setTextSize(30);
                 btn.setBackgroundColor(0x00000000);
                 btn.setOnClickListener(v -> showTools(zone));
                 row.addView(btn, new LinearLayout.LayoutParams(
@@ -74,7 +75,7 @@ public class MainActivity extends Activity {
         Button back = new Button(this);
         back.setText("⬅");
         back.setTextSize(20);
-        back.setBackgroundColor(0x66000000);
+        back.setBackgroundColor(0x00000000);
         back.setTextColor(0xFFFFFFFF);
         back.setOnClickListener(v -> finish());
         FrameLayout.LayoutParams lp =
