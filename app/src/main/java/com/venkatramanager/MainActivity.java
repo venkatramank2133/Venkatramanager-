@@ -146,15 +146,26 @@ public class MainActivity extends Activity {
                             sp.edit()
                               .putInt("x"+z, p.leftMargin)
                               .putInt("y"+z, p.topMargin)
-                              .apply();
+                              .apply(); showHome();
                         } else showTools(z);
                     }
                     return true;
                 }
             });
             root.addView(btn);
+           TextView lab = new TextView(this);
+lab.setText(title[z]);
+lab.setTextColor(0xFFFFFFFF);
+lab.setTextSize(14);
+lab.setGravity(Gravity.CENTER);
+lab.setShadowLayer(5, 2, 2, 0xFF000000);
+FrameLayout.LayoutParams llp =
+    new FrameLayout.LayoutParams(220, 60);
+llp.leftMargin = lp.leftMargin - 35;
+llp.topMargin = lp.topMargin + 145;
+root.addView(lab, llp);    
         }
-
+        
         Button back = new Button(this);
         back.setText("⬅");
         back.setTextSize(18);
