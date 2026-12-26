@@ -715,7 +715,6 @@ public class MainActivity extends Activity {
                         "sc" + System.currentTimeMillis())
                         .setShortLabel(f.getName())
                         .setLongLabel(f.getName())
-                        .setIcon(android.graphics.drawable
                         .setIcon(android.graphics.drawable.Icon.createWithBitmap(shortcutIcon(f.getName())))
                         .setIntent(si).build();
                     sm.requestPinShortcut(info, null);
@@ -967,5 +966,18 @@ public class MainActivity extends Activity {
     void toast(String s) {
         Toast.makeText(this, s, Toast.LENGTH_SHORT).show();
     }
+    android.graphics.Bitmap shortcutIcon(String n){
+ android.graphics.Bitmap b=android.graphics.Bitmap.createBitmap(192,192,android.graphics.Bitmap.Config.ARGB_8888);
+ android.graphics.Canvas c=new android.graphics.Canvas(b);
+ android.graphics.Paint p=new android.graphics.Paint(1);
+ p.setColor(0xFF222222);
+ c.drawRect(0,0,192,192,p);
+ p.setColor(0xFFFFFFFF);
+ p.setTextAlign(android.graphics.Paint.Align.CENTER);
+ p.setTextSize(26);
+ c.drawText(n.length()>11?n.substring(0,11):n,96,90,p);
+ if(n.length()>11)c.drawText(n.substring(11,Math.min(22,n.length())),96,125,p);
+ return b;
+}
 }
 
