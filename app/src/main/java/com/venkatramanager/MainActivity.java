@@ -75,9 +75,8 @@ public class MainActivity extends Activity {
         if (sp != null && new File(sp).exists()) {
             File sf = new File(sp);
             if (sf.isDirectory()) {
-                cur = sf; inFolder = true;
-                showFolder();
-            } else openItem(sf);
+                                open(sf);
+            } else openFile(sf);
         } else showHome();
     }
 
