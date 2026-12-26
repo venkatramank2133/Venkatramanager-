@@ -496,16 +496,34 @@ public class MainActivity extends Activity {
                 return a.isDirectory() ? -1 : 1;
             return a.getName().compareToIgnoreCase(b.getName());
         });
-        List<String> names = new ArrayList<>();
-                for (File f : list) {
-            String mark = !selectMode ? "" :
-                (marked.contains(f.getPath()) ? "✅ " : "⬜ ");
-            names.add(mark + (f.isDirectory() ? "📁 " : "📄 ")
-                + f.getName());
-                }
         ListView lv = new ListView(this);
-        lv.setAdapter(new ArrayAdapter<>(this,
-            android.R.layout.simple_list_item_1, names));
+lv.setAdapter(new android.widget.BaseAdapter() {
+    public int getCount() { return list.size(); }
+    public Object getItem(int i) { return list.get(i); }
+    public long getItemId(int i) { return i; }
+    public android.view.View getView(int i,
+            android.view.View v, android.view.ViewGroup g) {
+        File f = list.get(i);
+        LinearLayout row = new LinearLayout(MainActivity.this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setPadding(10, 10, 10, 10);
+        ImageView iv = new ImageView(MainActivity.this);
+        iv.setLayoutParams(new LinearLayout.LayoutParams(140, 140));
+        iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        android.graphics.Bitmap bm = thumb(f);
+        if (bm != null) iv.setImageBitmap(bm);
+        row.addView(iv);
+        TextView tv = new TextView(MainActivity.this);
+        String mark = !selectMode ? "" :
+            (marked.contains(f.getPath()) ? "✅ " : "⬜ ");
+        tv.setText(mark + f.getName());
+        tv.setTextColor(0xFFFFFFFF);
+        tv.setTextSize(16);
+        tv.setPadding(20, 40, 10, 10);
+        row.addView(tv);
+        return row;
+    }
+});
         lv.setOnItemClickListener((p, v, pos, id) -> {
             File f = list.get(pos);
                         if (selectMode) {
@@ -980,4 +998,83 @@ public class MainActivity extends Activity {
  return b;
 }
 }
-
+android.graphics.Bitmap thumb(File f) {
+    try {
+        String n = f.getName().toLowerCase();
+        if (f.isDirectory()) return emoji("📁");
+        if (n.endsWith(".jpg") || n.endsWith(".jpeg")
+                || n.endsWith(".png") || n.endsWith(".webp")) {
+            android.graphics.BitmapFactory.Options o =
+                new android.graphics.BitmapFactory.Options();
+            o.inSampleSize = 8;
+            return android.graphics.BitmapFactory
+                .decodeFile(f.getPath(), o);
+        }
+        if (n.endsWith(".mp4") || n.endsWith(".mkv")
+                || n.endsWith(".3gp") || n.endsWith(".webm")) {
+            android.media.MediaMetadataRetriever r =
+                new android.media.MediaMetadataRetriever();
+            r.setDataSource(f.getPath());
+            android.graphics.Bitmap b =
+                r.getFrameAtTime(1000000);
+            r.release();
+            return b;
+        }
+        if (n.endsWith(".pdf")) {
+            android.os.ParcelFileDescriptor fd =
+                android.os.ParcelFileDescriptor.open(f,
+                android.os.ParcelFileDescriptor.MODE_READ_ONLY);
+            android.graphics.pdf.PdfRenderer pr =
+                new android.graphics.pdf.PdfRenderer(fd);
+            android.graphics.pdf.PdfRenderer.Page pg =
+                pr.openPage(0);
+            android.graphics.Bitmap b =
+                android.graphics.Bitmap.createBitmap(140, 180,
+                android.graphics.Bitmap.Config.ARGB_8888);
+            b.eraseColor(0xFFFFFFFF);
+            pg.render(b, null, null,
+                android.graphics.pdf.PdfRenderer.Page
+                .RENDER_MODE_FOR_DISPLAY);
+            pg.close(); pr.close(); fd.close();
+            return b;
+        }
+        if (n.endsWith(".apk")) {
+            android.content.pm.PackageInfo pi =
+                getPackageManager().getPackageArchiveInfo(
+                f.getPath(), 0);
+            if (pi != null) {
+                pi.applicationInfo.sourceDir = f.getPath();
+                pi.applicationInfo.publicSourceDir = f.getPath();
+                android.graphics.drawable.Drawable d =
+                    pi.applicationInfo.loadIcon(getPackageManager());
+                android.graphics.Bitmap b =
+                    android.graphics.Bitmap.createBitmap(140, 140,
+                    android.graphics.Bitmap.Config.ARGB_8888);
+                android.graphics.Canvas c =
+                    new android.graphics.Canvas(b);
+                d.setBounds(0, 0, 140, 140);
+                d.draw(c);
+                return b;
+            }
+        }
+        if (n.endsWith(".mp3") || n.endsWith(".m4a")
+                || n.endsWith(".wav")) return emoji("🎵");
+        if (n.endsWith(".zip") || n.endsWith(".rar"))
+            return emoji("📦");
+        if (n.endsWith(".txt") || n.endsWith(".java"))
+            return emoji("📝");
+    } catch (Exception e) {}
+    return emoji("📄");
+}
+android.graphics.Bitmap emoji(String s) {
+    android.graphics.Bitmap b =
+        android.graphics.Bitmap.createBitmap(140, 140,
+        android.graphics.Bitmap.Config.ARGB_8888);
+    android.graphics.Canvas c = new android.graphics.Canvas(b);
+    android.graphics.Paint p = new android.graphics.Paint();
+    p.setTextSize(90);
+    p.setTextAlign(android.graphics.Paint.Align.CENTER);
+    c.drawText(s, 70, 105, p);
+    return b;
+}
+}
