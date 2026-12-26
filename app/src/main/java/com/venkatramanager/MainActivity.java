@@ -307,10 +307,17 @@ public class MainActivity extends Activity {
         else if (inFolder) goBack();
         else super.onBackPressed();
     }
+        static android.graphics.Bitmap heartCache;
     android.graphics.Bitmap heartBitmap() {
+        if (heartCache != null) return heartCache;
+        android.graphics.BitmapFactory.Options o =
+            new android.graphics.BitmapFactory.Options();
+        o.inSampleSize = 8;
         android.graphics.Bitmap b =
             android.graphics.BitmapFactory.decodeResource(
-                getResources(), R.drawable.heart);
+                getResources(), R.drawable.heart, o);
+        b = android.graphics.Bitmap.createScaledBitmap(
+            b, 200, 200, true);
         b = b.copy(android.graphics.Bitmap.Config.ARGB_8888, true);
         for (int y = 0; y < b.getHeight(); y++)
             for (int x = 0; x < b.getWidth(); x++) {
@@ -320,9 +327,11 @@ public class MainActivity extends Activity {
                     android.graphics.Color.blue(p) > 235)
                     b.setPixel(x, y, 0x00000000);
             }
+        heartCache = b;
         return b;
     }
     void toast(String s) {
         Toast.makeText(this, s, Toast.LENGTH_SHORT).show();
     }
 }
+
