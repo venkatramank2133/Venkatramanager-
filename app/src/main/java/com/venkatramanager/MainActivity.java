@@ -99,7 +99,7 @@ public class MainActivity extends Activity {
         for (int zone = 0; zone < 10; zone++) {
             final int z = zone;
             ImageButton btn = new ImageButton(this);
-            btn.setImageResource(R.drawable.heart);
+            btn.setImageBitmap(heartBitmap());
             btn.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
             btn.setBackgroundColor(0x00000000);
             int defX = (zone % 2 == 0) ? W/5 : W*3/4;
