@@ -70,7 +70,15 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         askPermission();
-        showHome();
+                String sp = getIntent()
+            .getStringExtra("shortcutPath");
+        if (sp != null && new File(sp).exists()) {
+            File sf = new File(sp);
+            if (sf.isDirectory()) {
+                cur = sf; inFolder = true;
+                showFolder();
+            } else openItem(sf);
+        } else showHome();
     }
 
     void askPermission() {
