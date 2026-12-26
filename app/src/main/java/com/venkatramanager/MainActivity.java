@@ -58,8 +58,7 @@ public class MainActivity extends Activity {
          "Update","Backup","Restore App","Exit","Version"}
     };
     String[] title = {
-        "File","Search","Zip / Send","Media","Storage",
-        "Recycle / Recent","Properties","Editor","Player","Settings"
+        "Media","Storage", "Recycle","Playe"
     };
 
     File cur;
@@ -175,7 +174,7 @@ root.addView(lab, llp);
         FrameLayout.LayoutParams lp =
             new FrameLayout.LayoutParams(130, 130);
         lp.gravity = Gravity.TOP | Gravity.START;
-        lp.setMargins(20, 40, 0, 0);
+        lp.setMargins(20, 10, 0, 0);
         root.addView(back, lp);
         setContentView(root);
     }
