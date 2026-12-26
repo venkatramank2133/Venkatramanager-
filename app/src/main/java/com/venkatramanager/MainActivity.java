@@ -307,7 +307,21 @@ public class MainActivity extends Activity {
         else if (inFolder) goBack();
         else super.onBackPressed();
     }
-
+    android.graphics.Bitmap heartBitmap() {
+        android.graphics.Bitmap b =
+            android.graphics.BitmapFactory.decodeResource(
+                getResources(), R.drawable.heart);
+        b = b.copy(android.graphics.Bitmap.Config.ARGB_8888, true);
+        for (int y = 0; y < b.getHeight(); y++)
+            for (int x = 0; x < b.getWidth(); x++) {
+                int p = b.getPixel(x, y);
+                if (android.graphics.Color.red(p) > 235 &&
+                    android.graphics.Color.green(p) > 235 &&
+                    android.graphics.Color.blue(p) > 235)
+                    b.setPixel(x, y, 0x00000000);
+            }
+        return b;
+    }
     void toast(String s) {
         Toast.makeText(this, s, Toast.LENGTH_SHORT).show();
     }
