@@ -176,10 +176,8 @@ public class MainActivity extends Activity {
                 "Documents","Download","DCIM/Camera",
                 "Pictures/Screenshots","Download",""};
             open(new File(sd, p[i]));
-      } else if (zone == 4 && i == 0) open(sd);
-        else if (zone == 4 && i == 6)
-            toast("Free: " + (sd.getFreeSpace()/1024/1024) + " MB");
-            toast("Free: " + (sd.getFreeSpace()/1024/1024) + " MB");
+        }
+        else if (zone == 4) storage(i);
         else if (zone == 5 && i == 9) showHome();
         else if (zone == 9 && i == 8) finish();
         else if (zone == 9 && i == 9) toast("VenkatraManager 1.0");
