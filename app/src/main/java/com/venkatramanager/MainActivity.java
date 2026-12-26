@@ -331,7 +331,8 @@ public class MainActivity extends Activity {
         path.setText(dir.getPath());
         path.setTextColor(0xFFFFFFFF);
         path.setPadding(10, 30, 10, 10);
-        top.addView(path);
+        path.setSingleLine(true);
+        top.addView(path, new LinearLayout.LayoutParams(0, -2, 1));
         Button nf = new Button(this);
         nf.setText("➕📁");
         nf.setOnClickListener(v -> newFolder());
