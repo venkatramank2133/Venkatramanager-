@@ -176,15 +176,148 @@ public class MainActivity extends Activity {
                 "Documents","Download","DCIM/Camera",
                 "Pictures/Screenshots","Download",""};
             open(new File(sd, p[i]));
-        } else if (zone == 4 && i == 0) open(sd);
+      } else if (zone == 4 && i == 0) open(sd);
         else if (zone == 4 && i == 6)
+            toast("Free: " + (sd.getFreeSpace()/1024/1024) + " MB");
             toast("Free: " + (sd.getFreeSpace()/1024/1024) + " MB");
         else if (zone == 5 && i == 9) showHome();
         else if (zone == 9 && i == 8) finish();
         else if (zone == 9 && i == 9) toast("VenkatraManager 1.0");
         else toast(tools[zone][i] + " - அடுத்து வரும்");
     }
+    void storage(int i) {
+        File sd = Environment.getExternalStorageDirectory();
+        try {
+            if (i == 0) open(sd);
+            else if (i == 1 || i == 2) {
+                File[] s = new File("/storage").listFiles();
+                List<File> ext = new ArrayList<>();
+                if (s != null) for (File f : s)
+                    if (f.isDirectory() &&
+                        !f.getName().equals("emulated") &&
+                        !f.getName().equals("self")) ext.add(f);
+                if (ext.isEmpty())
+                    toast(i == 1 ? "SD Card இல்ல" : "Pen Drive இல்ல");
+                else if (ext.size() == 1) open(ext.get(0));
+                else {
+                    String[] n = new String[ext.size()];
+                    for (int k = 0; k < ext.size(); k++)
+                        n[k] = ext.get(k).getName();
+                    new AlertDialog.Builder(this)
+                        .setTitle("Select")
+                        .setItems(n, (d, k) -> open(ext.get(k)))
+                        .show();
+                }
+            }
+            else if (i == 3 || i == 4 || i == 5) {
+                String ip = "WiFi connect பண்ணுங்க";
+                java.util.Enumeration<java.net.NetworkInterface>
+                    en = java.net.NetworkInterface
+                         .getNetworkInterfaces();
+                while (en.hasMoreElements()) {
+                    java.util.Enumeration<java.net.InetAddress>
+                        ad = en.nextElement().getInetAddresses();
+                    while (ad.hasMoreElements()) {
+                        java.net.InetAddress a = ad.nextElement();
+                        if (!a.isLoopbackAddress() &&
+                            a instanceof java.net.Inet4Address)
+                            ip = a.getHostAddress();
+                    }
+                }
+                new AlertDialog.Builder(this)
+                    .setTitle(tools[4][i])
+                    .setMessage("Phone IP: " + ip +
+                        "\n\nPC-ல இத type பண்ணுங்க:\nftp://" + ip +
+                        ":2121\n\nFTP server அடுத்து வரும்")
+                    .setPositiveButton("OK", null).show();
+            }
+            else if (i == 6) {
+                long total = sd.getTotalSpace()/1024/1024;
+                long free = sd.getFreeSpace()/1024/1024;
+                new AlertDialog.Builder(this)
+                    .setTitle("Storage Size")
+                    .setMessage("Total: " + total + " MB\n" +
+                        "Used: " + (total-free) + " MB\n" +
+                        "Free: " + free + " MB")
+                    .setPositiveButton("OK", null).show();
+            }
+            else if (i == 7) {
+                toast("Clean பண்றேன்...");
+                new Thread(() -> {
+                    int[] c = {0};
+                    clean(sd, 0, c);
+                    runOnUiThread(() ->
+                        toast("✅ " + c[0] + " junk file delete"));
+                }).start();
+            }
+            else if (i == 8) {
+                toast("Big Files தேடுறேன்...");
+                new Thread(() -> {
+                    List<File> big = new ArrayList<>();
+                    scanBig(sd, 0, big);
+                    Collections.sort(big, (a, b) ->
+                        Long.compare(b.length(), a.length()));
+                    runOnUiThread(() -> showFiles("Big Files", big));
+                }).start();
+            }
+            else if (i == 9) {
+                toast("Duplicate தேடுறேன்...");
+                new Thread(() -> {
+                    List<File> all = new ArrayList<>();
+                    scanBig(sd, 0, all);
+                    List<File> dup = new ArrayList<>();
+                    for (int a = 0; a < all.size(); a++)
+                        for (int b = a+1; b < all.size(); b++)
+                            if (all.get(a).getName().equals(
+                                    all.get(b).getName()) &&
+                                all.get(a).length() ==
+                                    all.get(b).length())
+                                dup.add(all.get(b));
+                    runOnUiThread(() ->
+                        showFiles("Duplicate", dup));
+                }).start();
+            }
+        } catch (Exception e) {
+            toast("Error: " + e.getMessage());
+        }
+    }
 
+    void clean(File d, int depth, int[] c) {
+        if (depth > 3) return;
+        File[] s = d.listFiles();
+        if (s == null) return;
+        for (File f : s) {
+            String n = f.getName().toLowerCase();
+            if (f.isDirectory()) clean(f, depth+1, c);
+            else if (n.endsWith(".tmp") || n.endsWith(".log") ||
+                     n.endsWith(".cache")) {
+                if (f.delete()) c[0]++;
+            }
+        }
+    }
+
+    void scanBig(File d, int depth, List<File> out) {
+        if (depth > 4 || out.size() > 2000) return;
+        File[] s = d.listFiles();
+        if (s == null) return;
+        for (File f : s) {
+            if (f.isDirectory()) scanBig(f, depth+1, out);
+            else if (f.length() > 1024*1024) out.add(f);
+        }
+    }
+
+    void showFiles(String t, List<File> list) {
+        if (list.isEmpty()) { toast(t + " இல்ல"); return; }
+        int max = Math.min(list.size(), 50);
+        String[] n = new String[max];
+        for (int k = 0; k < max; k++)
+            n[k] = list.get(k).getName() + "  " +
+                   (list.get(k).length()/1024/1024) + " MB";
+        new AlertDialog.Builder(this)
+            .setTitle(t)
+            .setItems(n, (d, k) -> open(list.get(k).getParentFile()))
+            .show();
+    }
     void open(File dir) {
         if (!dir.exists()) { toast("Folder இல்ல"); return; }
         cur = dir; inFolder = true; inViewer = false;
