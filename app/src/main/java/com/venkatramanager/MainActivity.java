@@ -356,24 +356,297 @@ public class MainActivity extends Activity {
         File[] arr = dir.listFiles();
         List<File> list = new ArrayList<>();
         if (arr != null) list.addAll(Arrays.asList(arr));
+                this.list = list;
         Collections.sort(list, (a, b) -> {
             if (a.isDirectory() != b.isDirectory())
                 return a.isDirectory() ? -1 : 1;
             return a.getName().compareToIgnoreCase(b.getName());
         });
         List<String> names = new ArrayList<>();
-        for (File f : list)
-            names.add((f.isDirectory() ? "📁 " : "📄 ") + f.getName());
+                for (File f : list) {
+            String mark = !selectMode ? "" :
+                (marked.contains(f.getPath()) ? "✅ " : "⬜ ");
+            names.add(mark + (f.isDirectory() ? "📁 " : "📄 ")
+                + f.getName());
+                }
         ListView lv = new ListView(this);
         lv.setAdapter(new ArrayAdapter<>(this,
             android.R.layout.simple_list_item_1, names));
         lv.setOnItemClickListener((p, v, pos, id) -> {
             File f = list.get(pos);
-            if (f.isDirectory()) open(f);
+                        if (selectMode) {
+                if (marked.contains(f.getPath()))
+                    marked.remove(f.getPath());
+                else marked.add(f.getPath());
+                open(cur);
+            } else if (f.isDirectory()) open(f);
             else openFile(f);
+          });
+          lv.setOnItemLongClickListener((p, v, pos, id) -> {
+            fileOptions(list.get(pos));
+            return true;
         });
         root.addView(lv);
         setContentView(root);
+    }
+        boolean selectMode = false;
+    java.util.HashSet<String> marked = new java.util.HashSet<>();
+    java.util.ArrayList<File> clipList = new java.util.ArrayList<>();
+    File clip;
+    boolean clipCut;
+
+    void fileOptions(File f) {
+        String[] o = {"Open","Rename","Delete",
+                      "Copy","Cut","Properties"};
+        new AlertDialog.Builder(this)
+            .setTitle(f.getName())
+            .setItems(o, (d, i) -> {
+                if (i == 0) {
+                    if (f.isDirectory()) open(f);
+                    else openFile(f);
+                } else if (i == 1) renameFile(f);
+                else if (i == 2) deleteAsk(f);
+                else if (i == 3) {
+                    clip = f; clipCut = false; clipList.clear();
+                    toast("📋 Copy: " + f.getName());
+                } else if (i == 4) {
+                    clip = f; clipCut = true; clipList.clear();
+                    toast("✂️ Cut: " + f.getName());
+                } else {
+                    new AlertDialog.Builder(this)
+                        .setTitle("Properties")
+                        .setMessage("Name: " + f.getName() +
+                            "\nPath: " + f.getPath() +
+                            "\nSize: " + (f.length()/1024) + " KB")
+                        .setPositiveButton("OK", null).show();
+                }
+            }).show();
+    }
+
+    void renameFile(File f) {
+        EditText et = new EditText(this);
+        et.setText(f.getName());
+        new AlertDialog.Builder(this)
+            .setTitle("Rename").setView(et)
+            .setPositiveButton("OK", (d, i) -> {
+                File n = new File(f.getParent(),
+                    et.getText().toString());
+                toast(f.renameTo(n) ? "✅ " + n.getName()
+                                    : "Rename ஆகல");
+                marked.clear(); selectMode = false;
+                open(cur);
+            })
+            .setNegativeButton("Cancel", null).show();
+    }
+
+    void deleteAsk(File f) {
+        new AlertDialog.Builder(this)
+            .setTitle("Delete?")
+            .setMessage(f.getName())
+            .setPositiveButton("Delete", (d, i) -> {
+                deleteAll(f);
+                toast("🗑️ Delete ஆச்சு");
+                open(cur);
+            })
+            .setNegativeButton("Cancel", null).show();
+    }
+
+    void deleteAll(File f) {
+        if (f.isDirectory()) {
+            File[] s = f.listFiles();
+            if (s != null) for (File x : s) deleteAll(x);
+        }
+        f.delete();
+    }
+
+    void pasteFile() {
+        try {
+            if (!clipList.isEmpty()) {
+                for (File f : clipList) {
+                    copyAll(f, new File(cur, f.getName()));
+                    if (clipCut) deleteAll(f);
+                }
+                clipList.clear();
+                toast("✅ Paste ஆச்சு");
+                open(cur);
+                return;
+            }
+            if (clip == null) {
+                toast("Copy / Cut முதல்ல");
+                return;
+            }
+            File dest = new File(cur, clip.getName());
+            copyAll(clip, dest);
+            if (clipCut) { deleteAll(clip); clip = null; }
+            toast("✅ Paste ஆச்சு");
+            open(cur);
+        } catch (Exception e) {
+            toast("Paste ஆகல: " + e.getMessage());
+        }
+    }
+
+    void copyAll(File src, File dest) throws Exception {
+        if (src.isDirectory()) {
+            dest.mkdirs();
+            File[] s = src.listFiles();
+            if (s != null) for (File x : s)
+                copyAll(x, new File(dest, x.getName()));
+        } else {
+            java.io.InputStream in =
+                new java.io.FileInputStream(src);
+            java.io.OutputStream out =
+                new java.io.FileOutputStream(dest);
+            byte[] buf = new byte[8192];
+            int len;
+            while ((len = in.read(buf)) > 0)
+                out.write(buf, 0, len);
+            in.close(); out.close();
+        }
+    }
+
+    java.util.ArrayList<File> markedFiles() {
+        java.util.ArrayList<File> r = new java.util.ArrayList<>();
+        for (String s : marked) r.add(new File(s));
+        return r;
+    }
+
+    void heartMenu() {
+        String[] o = {"Open","Rename","Delete","Cut","Copy",
+            "Properties","Select All","Unselect",
+            "Archive Viewer","Zip","Unzip","Close Select Mode"};
+        new AlertDialog.Builder(this)
+            .setTitle("❤️ " + marked.size() + " marked")
+            .setItems(o, (d, i) -> {
+                java.util.ArrayList<File> sel = markedFiles();
+                if (i == 6) {
+                    for (File f : list) marked.add(f.getPath());
+                    open(cur); return;
+                }
+                if (i == 7) { marked.clear(); open(cur); return; }
+                if (i == 11) {
+                    selectMode = false; marked.clear();
+                    open(cur); return;
+                }
+                if (sel.isEmpty()) {
+                    toast("முதல்ல Mark பண்ணுங்க"); return;
+                }
+                File f = sel.get(0);
+                if (i == 0) {
+                    selectMode = false; marked.clear();
+                    if (f.isDirectory()) open(f);
+                    else openFile(f);
+                } else if (i == 1) renameFile(f);
+                else if (i == 2) {
+                    new AlertDialog.Builder(this)
+                        .setTitle("Delete " + sel.size() + "?")
+                        .setPositiveButton("Delete", (dd, ii) -> {
+                            for (File x : sel) deleteAll(x);
+                            marked.clear();
+                            toast("🗑️ Delete ஆச்சு");
+                            open(cur);
+                        })
+                        .setNegativeButton("Cancel", null).show();
+                } else if (i == 3 || i == 4) {
+                    clipList = sel; clip = null;
+                    clipCut = (i == 3);
+                    toast(clipCut ? "✂️ Cut " + sel.size()
+                                  : "📋 Copy " + sel.size());
+                    selectMode = false; marked.clear();
+                    open(cur);
+                } else if (i == 5) {
+                    long size = 0;
+                    for (File x : sel) size += x.length();
+                    new AlertDialog.Builder(this)
+                        .setTitle("Properties")
+                        .setMessage(sel.size() + " items\nSize: " +
+                            (size/1024) + " KB")
+                        .setPositiveButton("OK", null).show();
+                } else if (i == 8) archiveViewer(f);
+                else if (i == 9) zipSelected(sel);
+                else if (i == 10) unzipFile(f);
+            }).show();
+    }
+
+    void archiveViewer(File f) {
+        try {
+            java.util.zip.ZipFile z = new java.util.zip.ZipFile(f);
+            StringBuilder sb = new StringBuilder();
+            java.util.Enumeration e = z.entries();
+            while (e.hasMoreElements())
+                sb.append("📄 ").append(
+                    ((java.util.zip.ZipEntry)e.nextElement())
+                    .getName()).append("\n");
+            z.close();
+            new AlertDialog.Builder(this)
+                .setTitle("🗄️ " + f.getName())
+                .setMessage(sb.toString())
+                .setPositiveButton("OK", null).show();
+        } catch (Exception ex) {
+            toast("Zip file இல்ல");
+        }
+    }
+
+    void zipSelected(java.util.ArrayList<File> sel) {
+        try {
+            File out = new File(cur, "Archive.zip");
+            java.util.zip.ZipOutputStream z =
+                new java.util.zip.ZipOutputStream(
+                    new java.io.FileOutputStream(out));
+            for (File f : sel) zipAdd(z, f, f.getName());
+            z.close();
+            marked.clear(); selectMode = false;
+            toast("🗜️ Archive.zip உருவாச்சு");
+            open(cur);
+        } catch (Exception ex) {
+            toast("Zip ஆகல: " + ex.getMessage());
+        }
+    }
+
+    void zipAdd(java.util.zip.ZipOutputStream z, File f,
+                String name) throws Exception {
+        if (f.isDirectory()) {
+            File[] s = f.listFiles();
+            if (s != null) for (File x : s)
+                zipAdd(z, x, name + "/" + x.getName());
+        } else {
+            z.putNextEntry(new java.util.zip.ZipEntry(name));
+            java.io.FileInputStream in =
+                new java.io.FileInputStream(f);
+            byte[] buf = new byte[8192]; int len;
+            while ((len = in.read(buf)) > 0)
+                z.write(buf, 0, len);
+            in.close(); z.closeEntry();
+        }
+    }
+
+    void unzipFile(File f) {
+        try {
+            String n = f.getName().replace(".zip", "");
+            File dir = new File(cur, n);
+            dir.mkdirs();
+            java.util.zip.ZipInputStream z =
+                new java.util.zip.ZipInputStream(
+                    new java.io.FileInputStream(f));
+            java.util.zip.ZipEntry e;
+            byte[] buf = new byte[8192];
+            while ((e = z.getNextEntry()) != null) {
+                File out = new File(dir, e.getName());
+                if (e.isDirectory()) { out.mkdirs(); continue; }
+                out.getParentFile().mkdirs();
+                java.io.FileOutputStream o =
+                    new java.io.FileOutputStream(out);
+                int len;
+                while ((len = z.read(buf)) > 0)
+                    o.write(buf, 0, len);
+                o.close();
+            }
+            z.close();
+            marked.clear(); selectMode = false;
+            toast("📂 Unzip ஆச்சு: " + n);
+            open(cur);
+        } catch (Exception ex) {
+            toast("Unzip ஆகல: " + ex.getMessage());
+        }
     }
 
     void openFile(File f) {
