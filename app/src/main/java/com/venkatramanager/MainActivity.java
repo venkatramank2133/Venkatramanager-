@@ -360,18 +360,68 @@ void findVideos(File d, List<File> out) {
         }
     }
 
-    void showFiles(String t, List<File> list) {
-        if (list.isEmpty()) { toast(t + " இல்ல"); return; }
-        int max = Math.min(list.size(), 50);
-        String[] n = new String[max];
-        for (int k = 0; k < max; k++)
-            n[k] = list.get(k).getName() + "  " +
-                   (list.get(k).length()/1024/1024) + " MB";
-        new AlertDialog.Builder(this)
-            .setTitle(t)
-            .setItems(n, (d, k) -> open(list.get(k).getParentFile()))
-            .show();
-    }
+    void showFiles(java.util.List<File> list) {
+    android.widget.LinearLayout root =
+        new android.widget.LinearLayout(this);
+    root.setOrientation(1);
+    root.setBackgroundColor(0xFF000000);
+    android.widget.TextView t =
+        new android.widget.TextView(this);
+    t.setText("🎬 Videos (" + list.size() + ")");
+    t.setTextColor(0xFFFFFFFF);
+    t.setTextSize(20);
+    t.setPadding(30, 30, 30, 30);
+    root.addView(t);
+    android.widget.ListView lv =
+        new android.widget.ListView(this);
+    lv.setAdapter(new android.widget.ArrayAdapter<File>(
+        this, 0, list) {
+        public android.view.View getView(int pos,
+            android.view.View cv,
+            android.view.ViewGroup p) {
+            File f = list.get(pos);
+            android.widget.LinearLayout row =
+                new android.widget.LinearLayout(
+                    MainActivity.this);
+            row.setOrientation(0);
+            row.setPadding(10, 10, 10, 10);
+            android.widget.ImageView iv =
+                new android.widget.ImageView(
+                    MainActivity.this);
+            iv.setLayoutParams(
+                new android.widget.LinearLayout
+                .LayoutParams(240, 160));
+            iv.setScaleType(android.widget.ImageView
+                .ScaleType.CENTER_CROP);
+            try {
+                android.media.MediaMetadataRetriever r =
+                    new android.media
+                    .MediaMetadataRetriever();
+                r.setDataSource(f.getPath());
+                iv.setImageBitmap(
+                    r.getFrameAtTime(1000000));
+                r.release();
+            } catch (Exception e) {}
+            row.addView(iv);
+            android.widget.TextView tv =
+                new android.widget.TextView(
+                    MainActivity.this);
+            tv.setText(f.getName());
+            tv.setTextColor(0xFFFFFFFF);
+            tv.setPadding(20, 20, 20, 20);
+            row.addView(tv);
+            return row;
+        }
+    });
+    lv.setOnItemClickListener((a, v, pos, id) ->
+        openFile(list.get(pos)));
+    lv.setOnItemLongClickListener((a, v, pos, id) -> {
+        fileOptions(list.get(pos));
+        return true;
+    });
+    root.addView(lv);
+    setContentView(root);
+}
         void editorTool(int i) {
         if (i == 0 || i == 1 || i == 9) textEditor(i);
         else if (i == 2) photoEditor();
