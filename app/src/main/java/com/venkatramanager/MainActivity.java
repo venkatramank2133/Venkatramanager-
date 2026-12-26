@@ -359,15 +359,14 @@ void findVideos(File d, List<File> out) {
             else if (f.length() > 1024*1024) out.add(f);
         }
     }
-
-    void showFiles(java.util.List<File> list) {
+void showFiles(String title, java.util.List<File> list) {
     android.widget.LinearLayout root =
         new android.widget.LinearLayout(this);
     root.setOrientation(1);
     root.setBackgroundColor(0xFF000000);
     android.widget.TextView t =
         new android.widget.TextView(this);
-    t.setText("🎬 Videos (" + list.size() + ")");
+     t.setText(title + " (" + list.size() + ")");
     t.setTextColor(0xFFFFFFFF);
     t.setTextSize(20);
     t.setPadding(30, 30, 30, 30);
