@@ -997,8 +997,16 @@ lv.setAdapter(new android.widget.BaseAdapter() {
  if(n.length()>11)c.drawText(n.substring(11,Math.min(22,n.length())),96,125,p);
  return b;
 }
-
+static java.util.HashMap<String,android.graphics.Bitmap>
+    thumbCache = new java.util.HashMap<>();
 android.graphics.Bitmap thumb(File f) {
+    android.graphics.Bitmap b = thumbCache.get(f.getPath());
+    if (b != null) return b;
+    b = thumbReal(f);
+    if (b != null) thumbCache.put(f.getPath(), b);
+    return b;
+}
+android.graphics.Bitmap thumbReal(File f) {
     try {
         String n = f.getName().toLowerCase();
         if (f.isDirectory()) return emoji("📁");
