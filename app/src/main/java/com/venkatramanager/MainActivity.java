@@ -822,13 +822,26 @@ public class MainActivity extends Activity {
                 setContentView(iv);
             } else if (n.endsWith(".mp4") || n.endsWith(".mkv") ||
                        n.endsWith(".3gp")) {
-                VideoView vv = new VideoView(this);
-                vv.setVideoURI(Uri.fromFile(f));
-                MediaController mc = new MediaController(this);
-                mc.setAnchorView(vv);
-                vv.setMediaController(mc);
-                setContentView(vv);
-                vv.start();
+                            VideoView vv = new VideoView(this) {
+                @Override
+                protected void onMeasure(int w, int h) {
+                    setMeasuredDimension(
+                        getDefaultSize(0, w),
+                        getDefaultSize(0, h));
+                }
+            };
+            vv.setVideoURI(Uri.fromFile(f));
+            MediaController mc = new MediaController(this);
+            mc.setAnchorView(vv);
+            vv.setMediaController(mc);
+            android.widget.FrameLayout fl =
+                new android.widget.FrameLayout(this);
+            fl.setBackgroundColor(0xFF000000);
+            fl.addView(vv, new android.widget.FrameLayout
+                .LayoutParams(-1, -1,
+                android.view.Gravity.CENTER));
+            setContentView(fl);
+            vv.start();
             } else if (n.endsWith(".mp3") || n.endsWith(".wav") ||
                        n.endsWith(".m4a")) {
                 if (player != null) player.release();
