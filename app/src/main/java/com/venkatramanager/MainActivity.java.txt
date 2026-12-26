@@ -673,7 +673,7 @@ public class MainActivity extends Activity {
     void heartMenu() {
         String[] o = {"Open","Rename","Delete","Cut","Copy",
             "Properties","Select All","Unselect",
-            "Archive Viewer","Zip","Unzip","Close Select Mode"};
+            "Archive Viewer","Zip","Unzip","Create Shortcut","Close Select Mode"};
         new AlertDialog.Builder(this)
             .setTitle("❤️ " + marked.size() + " marked")
             .setItems(o, (d, i) -> {
@@ -683,7 +683,7 @@ public class MainActivity extends Activity {
                     open(cur); return;
                 }
                 if (i == 7) { marked.clear(); open(cur); return; }
-                if (i == 11) {
+                if (i == 12) {
                     selectMode = false; marked.clear();
                     open(cur); return;
                 }
@@ -691,7 +691,33 @@ public class MainActivity extends Activity {
                     toast("முதல்ல Mark பண்ணுங்க"); return;
                 }
                 File f = sel.get(0);
-                if (i == 0) {
+                if (i == 11) {
+                Intent si = new Intent(this,
+                    MainActivity.class);
+                si.setAction(Intent.ACTION_VIEW);
+                si.putExtra("shortcutPath",
+                    f.getAbsolutePath());
+                android.content.pm.ShortcutManager sm =
+                    getSystemService(android.content.pm
+                    .ShortcutManager.class);
+                if (sm != null &&
+                    sm.isRequestPinShortcutSupported()) {
+                    android.content.pm.ShortcutInfo info =
+                        new android.content.pm
+                        .ShortcutInfo.Builder(this,
+                        "sc" + System.currentTimeMillis())
+                        .setShortLabel(f.getName())
+                        .setIcon(android.graphics.drawable
+                            .Icon.createWithResource(this,
+                            android.R.mipmap
+                            .sym_def_app_icon))
+                        .setIntent(si).build();
+                    sm.requestPinShortcut(info, null);
+                    toast("Shortcut கேக்குது, Add பண்ணுங்க");
+                } else toast("Shortcut முடியல");
+                return;
+            }
+                 if (i == 0) {
                     selectMode = false; marked.clear();
                     if (f.isDirectory()) open(f);
                     else openFile(f);
