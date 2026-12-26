@@ -714,6 +714,7 @@ public class MainActivity extends Activity {
                         .ShortcutInfo.Builder(this,
                         "sc" + System.currentTimeMillis())
                         .setShortLabel(f.getName())
+                        .setLongLabel(f.getName())
                         .setIcon(android.graphics.drawable
                             .Icon.createWithResource(this,
                             android.R.mipmap
