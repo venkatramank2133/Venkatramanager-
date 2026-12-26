@@ -200,8 +200,39 @@ root.addView(lab, llp);
         else if (zone == 5 && i == 9) showHome();
         else if (zone == 9 && i == 8) finish();
         else if (zone == 9 && i == 9) toast("VenkatraManager 1.0");
+        else if (zone == 8 && i == 0) allVideos();
         else toast(tools[zone][i] + " - அடுத்து வரும்");
     }
+    void allVideos() {
+    toast("🎬 Video தேடுறேன்...");
+    new Thread(() -> {
+        List<File> out = new ArrayList<>();
+        File[] roots = new File("/storage").listFiles();
+        if (roots != null) for (File r : roots)
+            if (r.isDirectory() &&
+                !r.getName().equals("self"))
+                findVideos(r, out);
+        runOnUiThread(() -> {
+            toast("🎬 " + out.size() + " video");
+            showFiles("🎬 All Videos", out);
+        });
+    }).start();
+}
+void findVideos(File d, List<File> out) {
+    File[] a = d.listFiles();
+    if (a == null) return;
+    for (File f : a) {
+        if (f.isDirectory()) {
+            if (!f.getName().startsWith("."))
+                findVideos(f, out);
+        } else {
+            String n = f.getName().toLowerCase();
+            if (n.endsWith(".mp4") || n.endsWith(".mkv") ||
+                n.endsWith(".3gp") || n.endsWith(".avi") ||
+                n.endsWith(".webm")) out.add(f);
+        }
+    }
+}
     void storage(int i) {
         File sd = Environment.getExternalStorageDirectory();
         try {
