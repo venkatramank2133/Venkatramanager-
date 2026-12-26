@@ -207,10 +207,6 @@ root.addView(lab, llp);
     toast("🎬 Video தேடுறேன்...");
     new Thread(() -> {
         List<File> out = new ArrayList<>();
-        File[] roots = new File("/storage").listFiles();
-        if (roots != null) for (File r : roots)
-            if (r.isDirectory() &&
-                !r.getName().equals("self"))
              findVideos(Environment.getExternalStorageDirectory(), out);
 File[] ext = getExternalFilesDirs(null);
  if (ext != null) for (File e : ext) {
