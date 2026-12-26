@@ -211,7 +211,17 @@ root.addView(lab, llp);
         if (roots != null) for (File r : roots)
             if (r.isDirectory() &&
                 !r.getName().equals("self"))
-                findVideos(r, out);
+             findVideos(Environment.getExternalStorageDirectory(), out);
+File[] ext = getExternalFilesDirs(null);
+ if (ext != null) for (File e : ext) {
+    if (e == null) continue;
+    File r = e;
+    while (r.getParentFile() != null &&
+           !r.getParentFile().getName().equals("Android"))
+        r = r.getParentFile();
+    if (!r.getPath().contains("emulated"))
+        findVideos(r, out);
+}
         runOnUiThread(() -> {
             toast("🎬 " + out.size() + " video");
             showFiles("🎬 All Videos", out);
