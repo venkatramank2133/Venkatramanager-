@@ -387,6 +387,10 @@ public class MainActivity extends Activity {
             fileOptions(list.get(pos));
             return true;
         });
+        lv.setOnLongClickListener(v -> {
+            emptyMenu();
+            return true;
+        });
         root.addView(lv);
         setContentView(root);
     }
@@ -396,6 +400,34 @@ public class MainActivity extends Activity {
     java.util.ArrayList<File> clipList = new java.util.ArrayList<>();
     File clip;
     boolean clipCut;
+
+     void emptyMenu() {
+        String[] o = {"📋 Paste", "📁 New Folder",
+                      "🤍 Select Mode", "✅ Select All",
+                      "⬜ Unselect", "🛠️ Tool"};
+        new AlertDialog.Builder(this)
+            .setTitle(cur.getName())
+            .setItems(o, (d, i) -> {
+                if (i == 0) pasteFile();
+                else if (i == 1) newFolder();
+                else if (i == 2) {
+                    selectMode = true;
+                    open(cur);
+                } else if (i == 3) {
+                    selectMode = true;
+                    for (File f : list)
+                        marked.add(f.getPath());
+                    toast("✅ " + marked.size() + " selected");
+                    open(cur);
+                } else if (i == 4) {
+                    marked.clear();
+                    toast("⬜ Unselect ஆச்சு");
+                    open(cur);
+                } else if (i == 5) {
+                    heartMenu();
+                }
+            }).show();
+    }
 
     void fileOptions(File f) {
         String[] o = {"Open","Rename","Delete",
