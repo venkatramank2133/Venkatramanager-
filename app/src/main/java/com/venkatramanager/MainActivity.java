@@ -58,7 +58,8 @@ public class MainActivity extends Activity {
          "Update","Backup","Restore App","Exit","Version"}
     };
     String[] title = {
-        "Media","Storage", 
+        "File","Search","Zip / Send","Media","Storage",
+        "Recycle / Recent","Properties","Editor","Player","Settings"
     };
 
     File cur;
