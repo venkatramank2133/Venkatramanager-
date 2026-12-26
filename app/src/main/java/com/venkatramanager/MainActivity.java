@@ -389,6 +389,7 @@ public class MainActivity extends Activity {
         root.addView(lv);
         setContentView(root);
     }
+        java.util.List<File> list = new java.util.ArrayList<>();
         boolean selectMode = false;
     java.util.HashSet<String> marked = new java.util.HashSet<>();
     java.util.ArrayList<File> clipList = new java.util.ArrayList<>();
