@@ -880,11 +880,21 @@ public class MainActivity extends Activity {
         else open(cur.getParentFile());
     }
 
+        long lastBack;
+
     @Override
     public void onBackPressed() {
         if (inViewer) open(cur);
         else if (inFolder) goBack();
-        else super.onBackPressed();
+        else {
+            long now = System.currentTimeMillis();
+            if (now - lastBack < 2000) super.onBackPressed();
+            else {
+                lastBack = now;
+                showHome();
+                toast("🏠 Home, வெளிய போக மறுபடி Back");
+            }
+        }
     }
         static android.graphics.Bitmap heartCache;
     android.graphics.Bitmap heartBitmap() {
