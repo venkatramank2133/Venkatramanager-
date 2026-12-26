@@ -336,6 +336,21 @@ public class MainActivity extends Activity {
         nf.setText("➕📁");
         nf.setOnClickListener(v -> newFolder());
         top.addView(nf);
+                Button paste = new Button(this);
+        paste.setText("📋");
+        paste.setOnClickListener(v -> pasteFile());
+        top.addView(paste);
+
+        Button heart = new Button(this);
+        heart.setText(selectMode ? "❤️✓" : "🤍");
+        heart.setOnClickListener(v -> {
+            if (!selectMode) {
+                selectMode = true;
+                toast("🤍 Mark பண்ணுங்க, முடிஞ்சதும் ❤️ தொடுங்க");
+                open(cur);
+            } else heartMenu();
+        });
+        top.addView(heart);
         root.addView(top);
 
         File[] arr = dir.listFiles();
