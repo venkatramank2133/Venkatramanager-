@@ -178,6 +178,7 @@ public class MainActivity extends Activity {
             open(new File(sd, p[i]));
         }
         else if (zone == 4) storage(i);
+        else if (zone == 7) editorTool(i);
         else if (zone == 5 && i == 9) showHome();
         else if (zone == 9 && i == 8) finish();
         else if (zone == 9 && i == 9) toast("VenkatraManager 1.0");
@@ -315,6 +316,131 @@ public class MainActivity extends Activity {
             .setTitle(t)
             .setItems(n, (d, k) -> open(list.get(k).getParentFile()))
             .show();
+    }
+        void editorTool(int i) {
+        if (i == 0 || i == 1 || i == 9) textEditor(i);
+        else if (i == 2) photoEditor();
+        else if (i == 4) voiceRecord();
+        else if (i == 6) pdfTool();
+        else if (i == 7) qrTool();
+        else if (i == 8) scannerTool();
+        else toast("🛠️ இது அடுத்த bundle-ல வரும்");
+    }
+
+    void textEditor(int type) {
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        EditText name = new EditText(this);
+        name.setText(type == 9 ? "Note.txt" :
+                     type == 1 ? "Code.java" : "New.txt");
+        EditText body = new EditText(this);
+        body.setGravity(android.view.Gravity.TOP);
+        body.setHint("இங்க எழுதுங்க...");
+        Button save = new Button(this);
+        save.setText("💾 Save");
+        save.setOnClickListener(v -> {
+            try {
+                File f = new File(cur != null ? cur :
+                    android.os.Environment
+                    .getExternalStorageDirectory(),
+                    name.getText().toString());
+                java.io.FileWriter w = new java.io.FileWriter(f);
+                w.write(body.getText().toString());
+                w.close();
+                toast("✅ Save ஆச்சு: " + f.getName());
+            } catch (Exception e) {
+                toast("Save ஆகல: " + e.getMessage());
+            }
+        });
+        root.addView(name);
+        root.addView(body, new LinearLayout.LayoutParams(
+            -1, 0, 1));
+        root.addView(save);
+        setContentView(root);
+    }
+
+    void photoEditor() {
+        toast("🖼️ Photo file-அ நீளமா அழுத்தி Open பண்ணுங்க");
+    }
+
+    android.media.MediaRecorder rec;
+    void voiceRecord() {
+        if (rec == null) {
+            try {
+                File f = new File(android.os.Environment
+                    .getExternalStorageDirectory(),
+                    "Voice_" + System.currentTimeMillis() + ".m4a");
+                rec = new android.media.MediaRecorder();
+                rec.setAudioSource(
+                    android.media.MediaRecorder.AudioSource.MIC);
+                rec.setOutputFormat(
+                    android.media.MediaRecorder
+                    .OutputFormat.MPEG_4);
+                rec.setAudioEncoder(
+                    android.media.MediaRecorder
+                    .AudioEncoder.AAC);
+                rec.setOutputFile(f.getPath());
+                rec.prepare(); rec.start();
+                toast("🔴 Recording... மறுபடி தொட்டா Stop");
+            } catch (Exception e) {
+                toast("Mic permission வேணும்");
+                rec = null;
+            }
+        } else {
+            rec.stop(); rec.release(); rec = null;
+            toast("✅ Voice Save ஆச்சு");
+        }
+    }
+
+    void pdfTool() {
+        EditText et = new EditText(this);
+        et.setHint("PDF-ல வர வேண்டிய text");
+        new AlertDialog.Builder(this)
+            .setTitle("📕 PDF Tool").setView(et)
+            .setPositiveButton("Create PDF", (d, i) -> {
+                try {
+                    android.graphics.pdf.PdfDocument doc =
+                        new android.graphics.pdf.PdfDocument();
+                    android.graphics.pdf.PdfDocument.PageInfo info =
+                        new android.graphics.pdf.PdfDocument
+                        .PageInfo.Builder(595, 842, 1).create();
+                    android.graphics.pdf.PdfDocument.Page page =
+                        doc.startPage(info);
+                    android.graphics.Paint p =
+                        new android.graphics.Paint();
+                    p.setTextSize(16);
+                    page.getCanvas().drawText(
+                        et.getText().toString(), 40, 60, p);
+                    doc.finishPage(page);
+                    File f = new File(android.os.Environment
+                        .getExternalStorageDirectory(), "New.pdf");
+                    doc.writeTo(new java.io.FileOutputStream(f));
+                    doc.close();
+                    toast("✅ New.pdf உருவாச்சு");
+                } catch (Exception e) {
+                    toast("PDF ஆகல");
+                }
+            })
+            .setNegativeButton("Cancel", null).show();
+    }
+
+    void qrTool() {
+        EditText et = new EditText(this);
+        et.setHint("QR-ல வர வேண்டிய text / link");
+        new AlertDialog.Builder(this)
+            .setTitle("🔳 QR Code").setView(et)
+            .setPositiveButton("OK", (d, i) ->
+                toast("QR: " + et.getText().toString()))
+            .setNegativeButton("Cancel", null).show();
+    }
+
+    void scannerTool() {
+        try {
+            startActivity(new android.content.Intent(
+                android.provider.MediaStore.ACTION_IMAGE_CAPTURE));
+        } catch (Exception e) {
+            toast("Camera open ஆகல");
+        }
     }
     void open(File dir) {
         if (!dir.exists()) { toast("Folder இல்ல"); return; }
