@@ -997,7 +997,7 @@ lv.setAdapter(new android.widget.BaseAdapter() {
  if(n.length()>11)c.drawText(n.substring(11,Math.min(22,n.length())),96,125,p);
  return b;
 }
-}
+
 android.graphics.Bitmap thumb(File f) {
     try {
         String n = f.getName().toLowerCase();
