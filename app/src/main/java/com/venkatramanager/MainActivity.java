@@ -716,9 +716,7 @@ public class MainActivity extends Activity {
                         .setShortLabel(f.getName())
                         .setLongLabel(f.getName())
                         .setIcon(android.graphics.drawable
-                            .Icon.createWithResource(this,
-                            android.R.mipmap
-                            .sym_def_app_icon))
+                        .setIcon(android.graphics.drawable.Icon.createWithBitmap(shortcutIcon(f.getName())))
                         .setIntent(si).build();
                     sm.requestPinShortcut(info, null);
                     toast("Shortcut கேக்குது, Add பண்ணுங்க");
