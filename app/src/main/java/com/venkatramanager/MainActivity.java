@@ -979,7 +979,80 @@ lv.setAdapter(new android.widget.BaseAdapter() {
                 .LayoutParams(-1, -1,
                 android.view.Gravity.CENTER));
             setContentView(fl);
-            vv.start();
+                        android.widget.FrameLayout fl =
+                new android.widget.FrameLayout(this);
+            fl.setBackgroundColor(0xFF000000);
+            android.view.SurfaceView sv =
+                new android.view.SurfaceView(this);
+            fl.addView(sv, new android.widget.FrameLayout
+                .LayoutParams(-1, -1));
+            android.media.MediaPlayer mp =
+                new android.media.MediaPlayer();
+            try { mp.setDataSource(f.getPath()); }
+            catch (Exception e) {}
+            sv.getHolder().addCallback(
+              new android.view.SurfaceHolder.Callback() {
+                public void surfaceCreated(
+                    android.view.SurfaceHolder h) {
+                    try {
+                        mp.setDisplay(h);
+                        mp.prepare();
+                        mp.start();
+                    } catch (Exception e) {}
+                }
+                public void surfaceChanged(
+                    android.view.SurfaceHolder h,
+                    int a, int b, int c) {}
+                public void surfaceDestroyed(
+                    android.view.SurfaceHolder h) {
+                    try { mp.release(); }
+                    catch (Exception e) {}
+                }
+            });
+            sv.setOnClickListener(v -> {
+                if (mp.isPlaying()) mp.pause();
+                else mp.start();
+            });
+            Button audio = new Button(this);
+            audio.setText("🎧 Audio");
+            audio.setOnClickListener(v -> {
+                android.media.MediaPlayer.TrackInfo[] ti =
+                    mp.getTrackInfo();
+                java.util.ArrayList<String> names =
+                    new java.util.ArrayList<>();
+                java.util.ArrayList<Integer> ids =
+                    new java.util.ArrayList<>();
+                for (int k = 0; k < ti.length; k++) {
+                    if (ti[k].getTrackType() ==
+                        android.media.MediaPlayer.TrackInfo
+                        .MEDIA_TRACK_TYPE_AUDIO) {
+                        String lang = ti[k].getLanguage();
+                        names.add("🎧 " + (lang == null ||
+                            lang.isEmpty() ? "Audio " +
+                            (names.size()+1) : lang));
+                        ids.add(k);
+                    }
+                }
+                if (names.size() < 2) {
+                    toast("இந்த video-ல ஒரே Audio தான்");
+                    return;
+                }
+                new AlertDialog.Builder(this)
+                    .setTitle("🎧 Audio Language")
+                    .setItems(names.toArray(new String[0]),
+                        (d, k) -> {
+                            mp.selectTrack(ids.get(k));
+                            toast(names.get(k));
+                        }).show();
+            });
+            android.widget.FrameLayout.LayoutParams alp =
+                new android.widget.FrameLayout
+                .LayoutParams(-2, -2);
+            alp.gravity = android.view.Gravity.TOP |
+                android.view.Gravity.END;
+            alp.setMargins(0, 40, 20, 0);
+            fl.addView(audio, alp);
+            setContentView(fl);
             } else if (n.endsWith(".mp3") || n.endsWith(".wav") ||
                        n.endsWith(".m4a")) {
                 if (player != null) player.release();
