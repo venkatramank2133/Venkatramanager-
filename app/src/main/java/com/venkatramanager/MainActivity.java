@@ -183,10 +183,25 @@ root.addView(lab, llp);
     }
 
     void showTools(int zone) {
-       android.app.AlertDialog dlg = new AlertDialog.Builder(this)
+                java.util.List<String> nm =
+            new java.util.ArrayList<>();
+        java.util.List<Integer> idx =
+            new java.util.ArrayList<>();
+        for (int k = 0; k < tools[zone].length; k++) {
+            if (zone == 7 && (k == 3 || k == 5))
+                continue;
+            nm.add(tools[zone][k]);
+            idx.add(k);
+        }
+        String[] names =
+            nm.toArray(new String[0]);
+               android.app.AlertDialog dlg =
+            new AlertDialog.Builder(this)
             .setTitle(title[zone])
-            .setItems(tools[zone], (d, i) -> tool(zone, i))
-                        .create();
+            .setItems(names, (d, i) ->
+                tool(zone, idx.get(i)))
+            .create();
+                        
         dlg.show();
         dlg.getWindow().setBackgroundDrawable(
             new android.graphics.drawable
