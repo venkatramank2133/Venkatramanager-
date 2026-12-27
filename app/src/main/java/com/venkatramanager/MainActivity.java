@@ -1190,6 +1190,37 @@ lv.setAdapter(new android.widget.BaseAdapter() {
                 return true;
             });
             setContentView(fl);
+             getWindow().addFlags(
+                android.view.WindowManager
+                .LayoutParams.FLAG_KEEP_SCREEN_ON);
+            Button back = new Button(this);
+            back.setText("⬅ Back");
+            back.setTextSize(18);
+            back.setTextColor(0xFFFFFFFF);
+            back.setBackgroundColor(0xAA000000);
+            android.widget.FrameLayout.LayoutParams blp =
+                new android.widget.FrameLayout
+                .LayoutParams(-2, -2);
+            blp.gravity = android.view.Gravity.TOP |
+                android.view.Gravity.START;
+            blp.setMargins(20, 60, 0, 0);
+            fl.addView(back, blp);
+            back.bringToFront();
+            back.setElevation(20);
+            back.setOnClickListener(v -> {
+                try { mp.stop(); mp.release(); }
+                catch (Exception e) {}
+                getWindow().clearFlags(
+                    android.view.WindowManager
+                    .LayoutParams.FLAG_FULLSCREEN |
+                    android.view.WindowManager
+                    .LayoutParams.FLAG_KEEP_SCREEN_ON);
+                getWindow().getDecorView()
+                    .setSystemUiVisibility(0);
+                inViewer = false;
+                if (cur != null) open(cur);
+                else showHome();
+            });
             } else if (n.endsWith(".mp3") || n.endsWith(".wav") ||
                        n.endsWith(".m4a")) {
                 if (player != null) player.release();
