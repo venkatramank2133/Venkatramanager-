@@ -1071,6 +1071,44 @@ lv.setAdapter(new android.widget.BaseAdapter() {
                     hd.postDelayed(this, 500);
                 }
             });
+                            getWindow().addFlags(
+                android.view.WindowManager
+                .LayoutParams.FLAG_FULLSCREEN);
+                 getWindow().getDecorView()
+                .setSystemUiVisibility(
+                android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION |
+                android.view.View.SYSTEM_UI_FLAG_FULLSCREEN |
+                android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY |
+                android.view.View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN |
+                android.view.View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+            android.os.Handler hideHd =
+                new android.os.Handler();
+            Runnable hideRun = () -> {
+                audio.setVisibility(
+                    android.view.View.GONE);
+                seek.setVisibility(
+                    android.view.View.GONE);
+            };
+            hideHd.postDelayed(hideRun, 3000);
+            sv.setOnClickListener(v -> {
+                if (audio.getVisibility() ==
+                    android.view.View.VISIBLE) {
+                    hideHd.removeCallbacks(hideRun);
+                    hideRun.run();
+                } else {
+                    audio.setVisibility(
+                        android.view.View.VISIBLE);
+                    seek.setVisibility(
+                        android.view.View.VISIBLE);
+                    hideHd.removeCallbacks(hideRun);
+                    hideHd.postDelayed(hideRun, 3000);
+                }
+            });
+            sv.setOnLongClickListener(v -> {
+                if (mp.isPlaying()) mp.pause();
+                else mp.start();
+                return true;
+            });
             setContentView(fl);
             } else if (n.endsWith(".mp3") || n.endsWith(".wav") ||
                        n.endsWith(".m4a")) {
