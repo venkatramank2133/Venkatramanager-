@@ -1013,6 +1013,18 @@ lv.setAdapter(new android.widget.BaseAdapter() {
         inViewer = true;
         String n = f.getName().toLowerCase();
         try {
+                        if (n.endsWith(".apk")) {
+                try {
+                    Intent i = new Intent(Intent.ACTION_VIEW);
+                    i.setDataAndType(Uri.fromFile(f),
+                        "application/vnd.android.package-archive");
+                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(i);
+                } catch (Exception e) {
+                    toast("Install error: " + e.getMessage());
+                }
+                return;
+                        }
             if (n.endsWith(".jpg") || n.endsWith(".jpeg") ||
                 n.endsWith(".png") || n.endsWith(".webp")) {
                 ImageView iv = new ImageView(this);
