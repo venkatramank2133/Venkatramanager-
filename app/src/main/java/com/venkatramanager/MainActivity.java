@@ -40,7 +40,7 @@ public class MainActivity extends Activity {
          "New Folder","New File","Select All","Share","Properties"},
         {"Search","Sort Name","Sort Date","Sort Size","Hidden Files",
          "List View","Grid View","Refresh","Recent","Bookmark"},
-        {"Zip","Extract","Send Bluetooth","Send WhatsApp","Open With",
+        {"Zip","Extract","Send Bluetooth","Send WhatsApp","Open With","Send WiFi","Receive WiFi",
          "Print","Shortcut","Move To","Copy To","Send To"},
         {"Photos","Videos","Music","PDF","Documents",
          "Downloads","Camera","Screenshots","APK","All Files"},
