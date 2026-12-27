@@ -1199,9 +1199,10 @@ lv.setAdapter(new android.widget.BaseAdapter() {
                 .LayoutParams.FLAG_KEEP_SCREEN_ON);
             Button back = new Button(this);
             back.setText("⬅ Back");
+            back.setTag("backBtn");
             back.setTextSize(18);
             back.setTextColor(0xFFFFFFFF);
-            back.setBackgroundColor(0xAA000000);
+            back.setBackgroundColor(0x00000000);
             android.widget.FrameLayout.LayoutParams blp =
                 new android.widget.FrameLayout
                 .LayoutParams(-2, -2);
