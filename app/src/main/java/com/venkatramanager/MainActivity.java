@@ -1337,8 +1337,8 @@ lv.setAdapter(new android.widget.BaseAdapter() {
             .show();
     } catch (Exception e) {
         toast("Play ஆகல: " + e.getMessage());
-    }
-}
+    
+          }
             } else if (n.endsWith(".txt")) {
                 StringBuilder sb = new StringBuilder();
                 BufferedReader br = new BufferedReader(
