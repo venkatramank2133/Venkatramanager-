@@ -765,7 +765,7 @@ lv.setAdapter(new android.widget.BaseAdapter() {
     void fileOptions(File f) {
         String[] o = {"Open","Rename","Delete",
               "Copy","Cut","Properties",
-              "Send WiFi","Receive WiFi"}
+              "Send WiFi","Receive WiFi"};
         new AlertDialog.Builder(this)
             .setTitle(f.getName())
             .setItems(o, (d, i) -> {
