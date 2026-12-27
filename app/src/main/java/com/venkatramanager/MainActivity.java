@@ -580,7 +580,7 @@ void showFiles(String title, java.util.List<File> list) {
             .setNegativeButton("Cancel", null).show();
     }
 
-    void scannerTool() 
+    void scannerTool(){
         try {
             startActivity(new android.content.Intent(
                 android.provider.MediaStore.ACTION_IMAGE_CAPTURE));
