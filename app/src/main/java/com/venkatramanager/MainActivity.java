@@ -1426,6 +1426,67 @@ lv.setAdapter(new android.widget.BaseAdapter() {
         heartCache = b;
         return b;
     }
+void receiveFile() {
+    new Thread(() -> {
+        try {
+            java.net.ServerSocket ss = new java.net.ServerSocket(9000);
+            runOnUiThread(() -> toast("📥 Receive ready... Hotspot IP: 192.168.43.1"));
+            java.net.Socket s = ss.accept();
+            java.io.DataInputStream in =
+                new java.io.DataInputStream(s.getInputStream());
+            String name = in.readUTF();
+            long len = in.readLong();
+            File dir = new File("/sdcard/Download");
+            dir.mkdirs();
+            java.io.FileOutputStream out =
+                new java.io.FileOutputStream(new File(dir, name));
+            byte[] buf = new byte[65536];
+            long done = 0;
+            int n;
+            while (done < len && (n = in.read(buf, 0,
+                    (int) Math.min(buf.length, len - done))) > 0) {
+                out.write(buf, 0, n);
+                done += n;
+            }
+            out.close(); s.close(); ss.close();
+            runOnUiThread(() -> toast("✅ வந்திடுச்சு: " + name));
+        } catch (Exception e) {
+            runOnUiThread(() -> toast("Receive ஆகல: " + e.getMessage()));
+        }
+    }).start();
+}
+void sendFile(File f) {
+    android.widget.EditText ipBox = new android.widget.EditText(this);
+    ipBox.setText("192.168.43.1");
+    new AlertDialog.Builder(this)
+        .setTitle("📤 Send: " + f.getName())
+        .setMessage("வாங்குற phone-ஓட IP:")
+        .setView(ipBox)
+        .setPositiveButton("Send", (d, w) -> {
+            String ip = ipBox.getText().toString().trim();
+            new Thread(() -> {
+                try {
+                    java.net.Socket s = new java.net.Socket(ip, 9000);
+                    java.io.DataOutputStream out =
+                        new java.io.DataOutputStream(s.getOutputStream());
+                    out.writeUTF(f.getName());
+                    out.writeLong(f.length());
+                    java.io.FileInputStream in =
+                        new java.io.FileInputStream(f);
+                    byte[] buf = new byte[65536];
+                    int n;
+                    while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                    out.flush();
+                    in.close(); out.close(); s.close();
+                    runOnUiThread(() -> toast("✅ அனுப்பியாச்சு: " + f.getName()));
+                } catch (Exception e) {
+                    runOnUiThread(() -> toast("Send ஆகல: " + e.getMessage()));
+                }
+            }).start();
+        })
+        .setNegativeButton("Cancel", null)
+        .show();
+}
     void toast(String s) {
         Toast.makeText(this, s, Toast.LENGTH_SHORT).show();
     }
