@@ -580,7 +580,7 @@ void showFiles(String title, java.util.List<File> list) {
             .setNegativeButton("Cancel", null).show();
     }
 
-    void scannerTool() {
+    void scannerTool() 
         try {
             startActivity(new android.content.Intent(
                 android.provider.MediaStore.ACTION_IMAGE_CAPTURE));
@@ -588,7 +588,8 @@ void showFiles(String title, java.util.List<File> list) {
             toast("Camera open ஆகல");
         }
     }
-    void open(File dir) {
+    boolean gridMode = true;
+    void open(File dir) {    
         if (!dir.exists()) { toast("Folder இல்ல"); return; }
         cur = dir; inFolder = true; inViewer = false;
         LinearLayout root = new LinearLayout(this);
@@ -623,6 +624,13 @@ void showFiles(String title, java.util.List<File> list) {
                 open(cur);
             } else heartMenu();
         });
+        Button gv = new Button(this);
+        gv.setText(gridMode ? "☰" : "▦");
+        gv.setOnClickListener(v -> {
+            gridMode = !gridMode;
+            open(cur);
+        });
+        top.addView(gv);
         top.addView(heart);
         root.addView(top);
 
@@ -635,7 +643,11 @@ void showFiles(String title, java.util.List<File> list) {
                 return a.isDirectory() ? -1 : 1;
             return a.getName().compareToIgnoreCase(b.getName());
         });
-        ListView lv = new ListView(this);
+                android.widget.GridView lv =
+            new android.widget.GridView(this);
+        lv.setNumColumns(gridMode ? 3 : 1);
+        lv.setHorizontalSpacing(10);
+        lv.setVerticalSpacing(10);
 lv.setAdapter(new android.widget.BaseAdapter() {
     public int getCount() { return list.size(); }
     public Object getItem(int i) { return list.get(i); }
@@ -644,7 +656,9 @@ lv.setAdapter(new android.widget.BaseAdapter() {
             android.view.View v, android.view.ViewGroup g) {
         File f = list.get(i);
         LinearLayout row = new LinearLayout(MainActivity.this);
-        row.setOrientation(LinearLayout.HORIZONTAL);
+                    row.setOrientation(gridMode ?
+                LinearLayout.VERTICAL :
+                LinearLayout.HORIZONTAL);
         row.setPadding(10, 10, 10, 10);
         ImageView iv = new ImageView(MainActivity.this);
         iv.setLayoutParams(new LinearLayout.LayoutParams(140, 140));
@@ -656,10 +670,27 @@ lv.setAdapter(new android.widget.BaseAdapter() {
         String mark = !selectMode ? "" :
             (marked.contains(f.getPath()) ? "✅ " : "⬜ ");
         tv.setText(mark + f.getName());
-        tv.setTextColor(0xFFFFFFFF);
-        tv.setTextSize(16);
-        tv.setPadding(20, 40, 10, 10);
-        row.addView(tv);
+                    tv.setText(mark + f.getName());
+            tv.setTextColor(0xFFFFFFFF);
+            tv.setTextSize(13);
+            tv.setGravity(17);
+            tv.setPadding(5, 10, 5, 0);
+            row.addView(tv);
+
+            TextView dt = new TextView(MainActivity.this);
+            String date = new java.text.SimpleDateFormat(
+                "dd/MM/yyyy").format(
+                new java.util.Date(f.lastModified()));
+            String sz = f.isDirectory() ? "Folder" :
+                f.length() >= 1048576 ?
+                String.format("%.2f MB", f.length() / 1048576.0) :
+                String.format("%.1f KB", f.length() / 1024.0);
+            dt.setText(date + " • " + sz);
+            dt.setTextColor(0xFFAAAAAA);
+            dt.setTextSize(11);
+            dt.setGravity(17);
+            dt.setPadding(5, 2, 5, 10);
+            row.addView(dt);
         return row;
     }
 });
