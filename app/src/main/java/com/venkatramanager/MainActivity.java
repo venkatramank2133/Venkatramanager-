@@ -1165,8 +1165,12 @@ lv.setAdapter(new android.widget.BaseAdapter() {
                 public void run() {
                     pp.setVisibility(
                         audio.getVisibility());
-                    pp.setText(mp.isPlaying()
+                    android.view.View bv = fl.findViewWithTag("backBtn");
+                    if (bv != null) bv.setVisibility(
+                        audio.getVisibility());
+                   try { pp.setText(mp.isPlaying()
                         ? "⏸" : "▶");
+                    } catch (Exception e) { return; }
                     ppHd.postDelayed(this, 500);
                 }
             });
