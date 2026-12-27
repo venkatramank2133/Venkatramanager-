@@ -1280,11 +1280,60 @@ lv.setAdapter(new android.widget.BaseAdapter() {
             });
             } else if (n.endsWith(".mp3") || n.endsWith(".wav") ||
                        n.endsWith(".m4a")) {
-                if (player != null) player.release();
-                player = MediaPlayer.create(this, Uri.fromFile(f));
-                player.start();
-                toast("▶ " + f.getName());
-                inViewer = false;
+    try {
+        if (player != null) player.release();
+        player = MediaPlayer.create(this, Uri.fromFile(f));
+        player.start();
+        inViewer = false;
+
+        LinearLayout lay = new LinearLayout(this);
+        lay.setOrientation(LinearLayout.VERTICAL);
+        lay.setPadding(40, 30, 40, 30);
+
+        android.widget.SeekBar sb = new android.widget.SeekBar(this);
+        sb.setMax(player.getDuration());
+        lay.addView(sb);
+
+        Button btn = new Button(this);
+        btn.setText("⏸ Pause");
+        lay.addView(btn);
+
+        btn.setOnClickListener(v -> {
+            if (player.isPlaying()) { player.pause(); btn.setText("▶ Play"); }
+            else { player.start(); btn.setText("⏸ Pause"); }
+        });
+
+        sb.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
+            public void onProgressChanged(android.widget.SeekBar s, int p, boolean user) {
+                if (user && player != null) player.seekTo(p);
+            }
+            public void onStartTrackingTouch(android.widget.SeekBar s) {}
+            public void onStopTrackingTouch(android.widget.SeekBar s) {}
+        });
+
+        android.os.Handler h = new android.os.Handler();
+        Runnable r = new Runnable() {
+            public void run() {
+                if (player != null) {
+                    try { sb.setProgress(player.getCurrentPosition()); } catch (Exception e) {}
+                    h.postDelayed(this, 500);
+                }
+            }
+        };
+        h.post(r);
+
+        new AlertDialog.Builder(this)
+            .setTitle("🎵 " + f.getName())
+            .setView(lay)
+            .setPositiveButton("Close", (d, w) -> {
+                h.removeCallbacks(r);
+                if (player != null) { player.release(); player = null; }
+            })
+            .show();
+    } catch (Exception e) {
+        toast("Play ஆகல: " + e.getMessage());
+    }
+}
             } else if (n.endsWith(".txt")) {
                 StringBuilder sb = new StringBuilder();
                 BufferedReader br = new BufferedReader(
