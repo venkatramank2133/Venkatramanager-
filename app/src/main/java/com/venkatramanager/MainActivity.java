@@ -1090,6 +1090,30 @@ lv.setAdapter(new android.widget.BaseAdapter() {
                     android.view.View.GONE);
             };
             hideHd.postDelayed(hideRun, 3000);
+                            android.widget.Button pp =
+                new android.widget.Button(this);
+            pp.setText("⏸");
+            pp.setTextSize(28);
+            android.widget.FrameLayout.LayoutParams pplp =
+                new android.widget.FrameLayout
+                .LayoutParams(180, 180);
+            pplp.gravity = android.view.Gravity.CENTER;
+            fl.addView(pp, pplp);
+            pp.setOnClickListener(v -> {
+                if (mp.isPlaying()) mp.pause();
+                else mp.start();
+            });
+            android.os.Handler ppHd =
+                new android.os.Handler();
+            ppHd.post(new Runnable() {
+                public void run() {
+                    pp.setVisibility(
+                        audio.getVisibility());
+                    pp.setText(mp.isPlaying()
+                        ? "⏸" : "▶");
+                    ppHd.postDelayed(this, 500);
+                }
+            });
             sv.setOnClickListener(v -> {
                 if (audio.getVisibility() ==
                     android.view.View.VISIBLE) {
