@@ -183,10 +183,15 @@ root.addView(lab, llp);
     }
 
     void showTools(int zone) {
-        new AlertDialog.Builder(this)
+       android.app.AlertDialog dlg = new AlertDialog.Builder(this)
             .setTitle(title[zone])
             .setItems(tools[zone], (d, i) -> tool(zone, i))
-            .show();
+                        .create();
+        dlg.show();
+        dlg.getWindow().setBackgroundDrawable(
+            new android.graphics.drawable
+            .ColorDrawable(0x00000000));
+        dlg.getWindow().setDimAmount(0f);
     }
 
     void tool(int zone, int i) {
