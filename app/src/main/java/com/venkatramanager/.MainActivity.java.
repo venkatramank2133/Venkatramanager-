@@ -391,16 +391,8 @@ void showFiles(String title, java.util.List<File> list) {
                 new android.widget.LinearLayout
                 .LayoutParams(240, 160));
             iv.setScaleType(android.widget.ImageView
-                .ScaleType.CENTER_CROP);
-            try {
-                android.media.MediaMetadataRetriever r =
-                    new android.media
-                    .MediaMetadataRetriever();
-                r.setDataSource(f.getPath());
-                iv.setImageBitmap(
-                    r.getFrameAtTime(1000000));
-                r.release();
-            } catch (Exception e) {}
+             .ScaleType.CENTER_CROP);
+            iv.setImageBitmap(thumb(f));
             row.addView(iv);
             android.widget.TextView tv =
                 new android.widget.TextView(
@@ -1123,7 +1115,9 @@ android.graphics.Bitmap thumbReal(File f) {
             android.graphics.Bitmap b =
                 r.getFrameAtTime(1000000);
             r.release();
-            return b;
+                      if (b == null) return emoji("🎬");
+            return android.graphics.Bitmap
+                .createScaledBitmap(b, 240, 160, true);
         }
         if (n.endsWith(".pdf")) {
             android.os.ParcelFileDescriptor fd =
