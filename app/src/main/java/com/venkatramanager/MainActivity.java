@@ -1246,6 +1246,12 @@ lv.setAdapter(new android.widget.BaseAdapter() {
     @Override
     public void onBackPressed() {
                 if (inViewer) {
+                  getWindow().clearFlags(
+                android.view.WindowManager
+                .LayoutParams.FLAG_FULLSCREEN);
+            getWindow().getDecorView()
+                .setSystemUiVisibility(0);
+            inViewer = false;
             if (cur != null) open(cur);
             else showHome();
                 }
