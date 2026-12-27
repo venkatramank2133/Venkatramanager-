@@ -105,6 +105,8 @@ public class MainActivity extends Activity {
 
         for (int zone = 0; zone < 10; zone++) {
             final int z = zone;
+                        if (z == 0 || z == 1 || z == 2 ||
+                z == 5 || z == 6 || z == 9) continue;
             ImageButton btn = new ImageButton(this);
             btn.setImageBitmap(heartBitmap());
             btn.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
