@@ -1089,7 +1089,10 @@ lv.setAdapter(new android.widget.BaseAdapter() {
 
     @Override
     public void onBackPressed() {
-        if (inViewer) open(cur);
+                if (inViewer) {
+            if (cur != null) open(cur);
+            else showHome();
+                }
         else if (inFolder) goBack();
         else {
             long now = System.currentTimeMillis();
