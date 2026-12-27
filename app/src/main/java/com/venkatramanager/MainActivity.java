@@ -641,7 +641,12 @@ lv.setAdapter(new android.widget.BaseAdapter() {
                 if (marked.contains(f.getPath()))
                     marked.remove(f.getPath());
                 else marked.add(f.getPath());
+                scrollPos = p.getFirstVisiblePosition();
+                android.view.View first = p.getChildAt(0);
+                scrollTop = first == null ? 0 : first.getTop();
+                restoreScroll = true;
                 open(cur);
+                            
             } else if (f.isDirectory()) open(f);
             else openFile(f);
           });
@@ -655,9 +660,16 @@ lv.setAdapter(new android.widget.BaseAdapter() {
         });
         root.addView(lv);
         setContentView(root);
+                if (restoreScroll) {
+            restoreScroll = false;
+            lv.post(() -> lv.setSelectionFromTop(
+                scrollPos, scrollTop));
+                }
     }
         java.util.List<File> list = new java.util.ArrayList<>();
         boolean selectMode = false;
+        int scrollPos = 0, scrollTop = 0;
+    boolean restoreScroll = false;
     java.util.HashSet<String> marked = new java.util.HashSet<>();
     java.util.ArrayList<File> clipList = new java.util.ArrayList<>();
     File clip;
