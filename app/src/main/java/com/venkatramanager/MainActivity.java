@@ -764,7 +764,8 @@ lv.setAdapter(new android.widget.BaseAdapter() {
 
     void fileOptions(File f) {
         String[] o = {"Open","Rename","Delete",
-                      "Copy","Cut","Properties"};
+              "Copy","Cut","Properties",
+              "Send WiFi","Receive WiFi"}
         new AlertDialog.Builder(this)
             .setTitle(f.getName())
             .setItems(o, (d, i) -> {
@@ -779,9 +780,13 @@ lv.setAdapter(new android.widget.BaseAdapter() {
                 } else if (i == 4) {
                     clip = f; clipCut = true; clipList.clear();
                     toast("✂️ Cut: " + f.getName());
-                } else {
+               } else if (i == 6) sendFile(f);
+                else if (i == 7) receiveFile();
+                else {
                     new AlertDialog.Builder(this)
                         .setTitle("Properties")
+    
+                    
                         .setMessage("Name: " + f.getName() +
                             "\nPath: " + f.getPath() +
                             "\nSize: " + (f.length()/1024) + " KB")
