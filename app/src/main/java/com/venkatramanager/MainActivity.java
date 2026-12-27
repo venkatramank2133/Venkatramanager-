@@ -1075,7 +1075,7 @@ lv.setAdapter(new android.widget.BaseAdapter() {
             } else if (n.endsWith(".mp3") || n.endsWith(".wav") ||
                        n.endsWith(".m4a")) {
                 if (player != null) player.release();
-                player MediaPlayer.create(this, Uri.fromFile(f));
+                player = MediaPlayer.create(this, Uri.fromFile(f));
                 player.start();
                 toast("▶ " + f.getName());
                 inViewer = false;
