@@ -1096,6 +1096,9 @@ lv.setAdapter(new android.widget.BaseAdapter() {
                 new android.widget.Button(this);
             pp.setText("⏸");
             pp.setTextSize(28);
+            pp.setBackgroundColor(0x00000000);
+            pp.setTextColor(0xFFFFFFFF);
+            pp.setShadowLayer(8, 2, 2, 0xFF000000);
             android.widget.FrameLayout.LayoutParams pplp =
                 new android.widget.FrameLayout
                 .LayoutParams(180, 180);
