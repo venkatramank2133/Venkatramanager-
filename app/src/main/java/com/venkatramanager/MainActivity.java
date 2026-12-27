@@ -1033,11 +1033,49 @@ lv.setAdapter(new android.widget.BaseAdapter() {
                 android.view.Gravity.END;
             alp.setMargins(0, 40, 20, 0);
             fl.addView(audio, alp);
+                        android.widget.SeekBar seek =
+                new android.widget.SeekBar(this);
+            android.widget.FrameLayout.LayoutParams slp =
+                new android.widget.FrameLayout
+                .LayoutParams(-1, -2);
+            slp.gravity = android.view.Gravity.BOTTOM;
+            slp.setMargins(30, 0, 30, 60);
+            fl.addView(seek, slp);
+            seek.setOnSeekBarChangeListener(
+              new android.widget.SeekBar
+              .OnSeekBarChangeListener() {
+                public void onProgressChanged(
+                    android.widget.SeekBar s,
+                    int p, boolean user) {
+                    if (user) {
+                        try { mp.seekTo(p); }
+                        catch (Exception e) {}
+                    }
+                }
+                public void onStartTrackingTouch(
+                    android.widget.SeekBar s) {}
+                public void onStopTrackingTouch(
+                    android.widget.SeekBar s) {}
+            });
+            android.os.Handler hd =
+                new android.os.Handler();
+            hd.post(new Runnable() {
+                public void run() {
+                    try {
+                        if (mp.getDuration() > 0) {
+                            seek.setMax(mp.getDuration());
+                            seek.setProgress(
+                                mp.getCurrentPosition());
+                        }
+                    } catch (Exception e) {}
+                    hd.postDelayed(this, 500);
+                }
+            });
             setContentView(fl);
             } else if (n.endsWith(".mp3") || n.endsWith(".wav") ||
                        n.endsWith(".m4a")) {
                 if (player != null) player.release();
-                player = MediaPlayer.create(this, Uri.fromFile(f));
+                player MediaPlayer.create(this, Uri.fromFile(f));
                 player.start();
                 toast("▶ " + f.getName());
                 inViewer = false;
