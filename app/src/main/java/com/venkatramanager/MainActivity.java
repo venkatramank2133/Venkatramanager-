@@ -77,6 +77,25 @@ public class MainActivity extends Activity {
             if (sf.isDirectory()) {
                                 open(sf);
             } else openFile(sf);
+                } else if (getIntent().getData() != null) {
+            showHome();
+            try {
+                java.io.InputStream in =
+                    getContentResolver().openInputStream(
+                        getIntent().getData());
+                File tmp = new File(getCacheDir(),
+                    "archive.zip");
+                java.io.FileOutputStream out =
+                    new java.io.FileOutputStream(tmp);
+                byte[] buf = new byte[8192];
+                int len;
+                while ((len = in.read(buf)) > 0)
+                    out.write(buf, 0, len);
+                in.close(); out.close();
+                archiveViewer(tmp);
+            } catch (Exception e) {
+                toast("Zip open ஆகல");
+            }
         } else showHome();
     }
 
