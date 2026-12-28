@@ -1800,5 +1800,169 @@ android.graphics.Bitmap emoji(String s) {
     p.setTextAlign(android.graphics.Paint.Align.CENTER);
     c.drawText(s, 70, 105, p);
     return b;
-}
+
+}    boolean smOn = false;
+    String smCode = "";
+    java.net.ServerSocket smServer;
+
+    void shareMeReceive() {
+        smCode = "" + (100000 + new java.util.Random().nextInt(900000));
+        smOn = true;
+        new AlertDialog.Builder(this)
+            .setTitle("📥 ShareMe Receive")
+            .setMessage("Device: " + Build.MODEL + "\n\nPassword: " + smCode + "\n\nSender phone-ல இந்த password போட சொல்லுங்க.\nரெண்டு phone-ம் ஒரே Hotspot / WiFi-ல இருக்கணும்.")
+            .setPositiveButton("Hotspot Settings", (d, i) -> openHotspot())
+            .setNegativeButton("Stop", (d, i) -> {
+                smOn = false;
+                try { if (smServer != null) smServer.close(); } catch (Exception e) {}
+            }).show();
+        new Thread(() -> {
+            try {
+                java.net.DatagramSocket udp = new java.net.DatagramSocket();
+                udp.setBroadcast(true);
+                byte[] msg = ("VENKAT|" + Build.MODEL).getBytes("UTF-8");
+                while (smOn) {
+                    udp.send(new java.net.DatagramPacket(msg, msg.length,
+                        java.net.InetAddress.getByName("255.255.255.255"), 9101));
+                    Thread.sleep(1000);
+                }
+                udp.close();
+            } catch (Exception e) {}
+        }).start();
+        new Thread(() -> {
+            try {
+                smServer = new java.net.ServerSocket(9100);
+                while (smOn) {
+                    java.net.Socket s = smServer.accept();
+                    java.io.DataInputStream in = new java.io.DataInputStream(s.getInputStream());
+                    java.io.DataOutputStream out = new java.io.DataOutputStream(s.getOutputStream());
+                    if (!smCode.equals(in.readUTF())) {
+                        out.writeUTF("NO"); out.flush(); s.close();
+                        runOnUiThread(() -> toast("❌ தப்பான password வந்தது"));
+                        continue;
+                    }
+                    out.writeUTF("OK"); out.flush();
+                    int count = in.readInt();
+                    for (int k = 0; k < count; k++) {
+                        String name = new File(in.readUTF()).getName();
+                        long len = in.readLong(), done = 0;
+                        long start = System.currentTimeMillis();
+                        runOnUiThread(() -> startProg("Receiving: " + name));
+                        File dir = new File("/sdcard/Download"); dir.mkdirs();
+                        java.io.FileOutputStream fo = new java.io.FileOutputStream(new File(dir, name));
+                        byte[] buf = new byte[65536]; int n;
+                        while (done < len && (n = in.read(buf, 0, (int) Math.min(buf.length, len - done))) > 0) {
+                            fo.write(buf, 0, n); done += n;
+                            updateProg(name, done, len, start);
+                        }
+                        fo.close();
+                    }
+                    s.close(); smOn = false; endProg();
+                    runOnUiThread(() -> { toast("✅ எல்லாம் வந்திடுச்சு"); open(cur); });
+                }
+            } catch (Exception e) {
+                if (smOn) runOnUiThread(() -> toast("Receive ஆகல: " + e.getMessage()));
+            }
+        }).start();
+    }
+
+    void shareMeSend() {
+        java.util.ArrayList<File> files = new java.util.ArrayList<>();
+        for (String p : marked) { File f = new File(p); if (f.isFile()) files.add(f); }
+        if (files.isEmpty()) { toast("முதல்ல ❤️ mark பண்ணுங்க மேதாவி"); return; }
+        java.util.ArrayList<String> names = new java.util.ArrayList<>();
+        java.util.ArrayList<String> ips = new java.util.ArrayList<>();
+        ArrayAdapter<String> ad = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, names);
+        AlertDialog dlg = new AlertDialog.Builder(this)
+            .setTitle("📤 ShareMe Send - Searching 25s...")
+            .setAdapter(ad, (d, i) -> smAskPassword(ips.get(i), names.get(i), files))
+            .setNegativeButton("Cancel", null).show();
+        new Thread(() -> {
+            try {
+                java.net.DatagramSocket udp = new java.net.DatagramSocket(9101);
+                udp.setSoTimeout(1000);
+                long end = System.currentTimeMillis() + 25000;
+                while (System.currentTimeMillis() < end && dlg.isShowing()) {
+                    long left = (end - System.currentTimeMillis()) / 1000;
+                    runOnUiThread(() -> dlg.setTitle("📤 ShareMe Send - Searching " + left + "s..."));
+                    try {
+                        byte[] buf = new byte[256];
+                        java.net.DatagramPacket pk = new java.net.DatagramPacket(buf, buf.length);
+                        udp.receive(pk);
+                        String m = new String(pk.getData(), 0, pk.getLength(), "UTF-8");
+                        String ip = pk.getAddress().getHostAddress();
+                        if (m.startsWith("VENKAT|") && !ips.contains(ip)) {
+                            ips.add(ip); names.add("📱 " + m.substring(7));
+                            runOnUiThread(() -> ad.notifyDataSetChanged());
+                        }
+                    } catch (Exception e) {}
+                }
+                udp.close();
+                if (ips.isEmpty() && dlg.isShowing())
+                    runOnUiThread(() -> dlg.setTitle("📤 யாரும் கிடைக்கல, Receive ON-ஆ?"));
+            } catch (Exception e) {
+                runOnUiThread(() -> toast("Search ஆகல: " + e.getMessage()));
+            }
+        }).start();
+    }
+
+    void smAskPassword(String ip, String name, java.util.ArrayList<File> files) {
+        EditText et = new EditText(this);
+        et.setHint("6 இலக்க password");
+        et.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        new AlertDialog.Builder(this)
+            .setTitle(name)
+            .setMessage(files.size() + " file அனுப்பலாமா?")
+            .setView(et)
+            .setPositiveButton("Connect & Send", (d, i) -> {
+                String code = et.getText().toString().trim();
+                new Thread(() -> {
+                    try {
+                        java.net.Socket s = new java.net.Socket();
+                        s.connect(new java.net.InetSocketAddress(ip, 9100), 10000);
+                        java.io.DataOutputStream out = new java.io.DataOutputStream(s.getOutputStream());
+                        java.io.DataInputStream in = new java.io.DataInputStream(s.getInputStream());
+                        out.writeUTF(code); out.flush();
+                        if (!"OK".equals(in.readUTF())) {
+                            s.close();
+                            runOnUiThread(() -> toast("❌ Password தப்பு மேதாவி"));
+                            return;
+                        }
+                        out.writeInt(files.size());
+                        for (File f : files) {
+                            out.writeUTF(f.getName());
+                            out.writeLong(f.length());
+                            long start = System.currentTimeMillis(), done = 0;
+                            runOnUiThread(() -> startProg("Sending: " + f.getName()));
+                            java.io.FileInputStream fi = new java.io.FileInputStream(f);
+                            byte[] buf = new byte[65536]; int n;
+                            while ((n = fi.read(buf)) > 0) {
+                                out.write(buf, 0, n); done += n;
+                                updateProg(f.getName(), done, f.length(), start);
+                            }
+                            fi.close();
+                        }
+                        out.flush(); out.close(); s.close(); endProg();
+                        runOnUiThread(() -> toast("✅ அனுப்பியாச்சு மேதாவி"));
+                    } catch (Exception e) {
+                        endProg();
+                        runOnUiThread(() -> toast("Send ஆகல: " + e.getMessage()));
+                    }
+                }).start();
+            })
+            .setNegativeButton("Cancel", null).show();
+    }
+
+    void topMenu() {
+        String[] o = {"📤 ShareMe Send", "📥 ShareMe Receive",
+                      "📁 New Folder", "📄 New File"};
+        new AlertDialog.Builder(this)
+            .setTitle("⋮ Menu")
+            .setItems(o, (d, i) -> {
+                if (i == 0) shareMeSend();
+                else if (i == 1) shareMeReceive();
+                else if (i == 2) newFolder();
+                else toast("New File அடுத்து வரும் மேதாவி");
+            }).show();
+    }
 }
