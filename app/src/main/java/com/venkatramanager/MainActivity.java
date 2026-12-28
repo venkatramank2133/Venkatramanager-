@@ -880,7 +880,7 @@ void sendHotspot(File f) {
     }).start();
     openHotspot();
 }
-    TextView progText;
+        TextView progText;
     AlertDialog progDlg;
     void startProg(String t) {
         progText = new TextView(this);
@@ -888,9 +888,9 @@ void sendHotspot(File f) {
         progText.setTextSize(17);
         progText.setText(t);
         progDlg = new AlertDialog.Builder(this)
-            .setTitle("File Sharing")
-            .setCancelable(true).setPositiveButton("Close", (d,w) -> d.dismiss()).show()
- }
+            .setTitle("File Sharing").setView(progText)
+            .setCancelable(true).setPositiveButton("Close", (d,w) -> d.dismiss()).show();
+    }
     void updateProg(String name, long done, long len, long start) {
         long sec = Math.max(1, (System.currentTimeMillis() - start) / 1000);
         long speed = done / sec;
