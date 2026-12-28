@@ -16,6 +16,7 @@ import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.GridLayout;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -761,8 +762,113 @@ lv.setAdapter(new android.widget.BaseAdapter() {
                 }
             }).show();
     }
+    
+        void fileOptions(File f) {
+    String[] names = {
+        "Open","Rename","Delete","🔥 Shred",
+        "Copy","Cut","Share","Bluetooth",
+        "Send WiFi","Hotspot","Zip","Unzip",
+        "Hide","Unhide","Favorite","Properties",
+        "Select","Select All","Open With","Details"
+    };
+    GridLayout grid = new GridLayout(this);
+    grid.setColumnCount(4);
+    grid.setPadding(16,16,16,16);
+    ScrollView sv = new ScrollView(this);
+    sv.addView(grid);
+    AlertDialog[] dlg = new AlertDialog[1];
+    for (int idx = 0; idx < names.length; idx++) {
+        final int i = idx;
+        Button btn = new Button(this);
+        btn.setText((i + 1) + "\n" + names[i]);
+        btn.setTextSize(11);
+        btn.setAllCaps(false);
+        GridLayout.LayoutParams p = new GridLayout.LayoutParams(
+            GridLayout.spec(i / 4),
+            GridLayout.spec(i % 4, 1f));
+        p.width = 0; p.height = 180;
+        p.setMargins(6,6,6,6);
+        btn.setLayoutParams(p);
+        btn.setOnClickListener(v -> {
+            dlg[0].dismiss();
+            if (i == 0) { if (f.isDirectory()) open(f); else openFile(f); }
+            else if (i == 1) renameFile(f);
+            else if (i == 2) deleteAsk(f);
+            else if (i == 3) shredAsk(f);
+            else if (i == 4) { clip = f; clipCut = false; clipList.clear(); toast("📋 Copy: " + f.getName()); }
+            else if (i == 5) { clip = f; clipCut = true; clipList.clear(); toast("✂️ Cut: " + f.getName()); }
+            else if (i == 8) sendFile(f);
+            else if (i == 9) { receiveFile(); openHotspot(); }
+            else if (i == 15 || i == 19) {
+                new AlertDialog.Builder(this)
+                    .setTitle("Properties")
+                    .setMessage("Name: " + f.getName() + "\nPath: " + f.getPath() + "\nSize: " + (f.length()/1024) + " KB")
+                    .setPositiveButton("OK", null).show();
+            }
+            else toast(names[i] + " coming soon");
+        });
+        grid.addView(btn);
+    }
+    dlg[0] = new AlertDialog.Builder(this)
+        .setTitle(f.getName()).setView(sv).create();
+    dlg[0].show();
+}
 
-    void fileOptions(File f) {
+void openHotspot() {
+    try {
+        Intent in = new Intent();
+        in.setClassName("com.android.settings",
+            "com.android.settings.TetherSettings");
+        startActivity(in);
+    } catch (Exception e) {
+        try {
+            startActivity(new Intent(
+                android.provider.Settings.ACTION_WIRELESS_SETTINGS));
+        } catch (Exception e2) {
+            toast("Hotspot settings open panna mudiyala");
+        }
+    }
+}
+
+void shredAsk(File f) {
+    new AlertDialog.Builder(this)
+        .setTitle("🔥 Shred Delete")
+        .setMessage(f.getName() + "\n\nShred panna thirumba kidaikkadhu. Confirm?")
+        .setPositiveButton("SHRED", (d, i) -> new Thread(() -> {
+            boolean ok = shredDelete(f);
+            runOnUiThread(() -> { toast(ok ? "🔥 Shredded!" : "Shred failed"); open(cur); });
+        }).start())
+        .setNegativeButton("Cancel", null).show();
+}
+
+boolean shredDelete(File f) {
+    try {
+        if (f.isDirectory()) {
+            File[] kids = f.listFiles();
+            if (kids != null) for (File k : kids) shredDelete(k);
+            return f.delete();
+        }
+        long len = f.length();
+        byte[] buf = new byte[8192];
+        for (int pass = 0; pass < 2; pass++) {
+            java.io.RandomAccessFile raf = new java.io.RandomAccessFile(f, "rw");
+            long done = 0;
+            while (done < len) {
+                if (pass == 1) new java.security.SecureRandom().nextBytes(buf);
+                int size = (int) Math.min(buf.length, len - done);
+                raf.write(buf, 0, size);
+                done += size;
+            }
+            raf.getFD().sync();
+            raf.close();
+        }
+        File renamed = new File(f.getParent(), "shredded_" + System.currentTimeMillis() + ".tmp");
+        f.renameTo(renamed);
+        return renamed.delete();
+    } catch (Exception e) { return false; }
+}
+    
+    void fileOptionsOld(File f) {
         String[] o = {"Open","Rename","Delete",
               "Copy","Cut","Properties",
               "Send WiFi","Receive WiFi"};
