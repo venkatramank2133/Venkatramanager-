@@ -636,11 +636,11 @@ void showFiles(String title, java.util.List<File> list) {
         top.addView(gv);
         top.addView(heart);
         Button dots = new Button(this);
-        dots.setText("...");
+        dots.setText("1️⃣");
         dots.setOnClickListener(v -> topMenu());
         top.addView(dots);
                 for (int i = 0; i < top.getChildCount(); i++) {
-            View v = top.getChildAt(i);
+           android.view.View v = top.getChildAt(i);
             v.setLayoutParams(new LinearLayout.LayoutParams(0, -2, i == 1 ? 2.5f : 1f));
             v.setPadding(2, 2, 2, 2);
             if (v instanceof Button) ((Button) v).setTextSize(15);
