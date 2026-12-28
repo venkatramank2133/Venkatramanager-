@@ -635,6 +635,10 @@ void showFiles(String title, java.util.List<File> list) {
         });
         top.addView(gv);
         top.addView(heart);
+        Button dots = new Button(this);
+        dots.setText("...");
+        dots.setOnClickListener(v -> topMenu());
+        top.addView(dots);
         root.addView(top);
 
         File[] arr = dir.listFiles();
