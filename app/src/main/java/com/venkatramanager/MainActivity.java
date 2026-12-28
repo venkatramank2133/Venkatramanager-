@@ -290,8 +290,10 @@ void findVideos(File d, List<File> out) {
         }
     }
 }
-    void storage(int i) {
+        void storage(int i) {
         File sd = Environment.getExternalStorageDirectory();
+        if (i == 10) { toast("File long press panni 9 Send Hotspot azhuthunga"); open(sd); return; }
+        if (i == 11) { receiveWifi(); return; }
         try {
             if (i == 0) open(sd);
             else if (i == 1 || i == 2) {
