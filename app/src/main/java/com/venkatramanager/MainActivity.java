@@ -682,7 +682,7 @@ lv.setAdapter(new android.widget.BaseAdapter() {
 
             TextView dt = new TextView(MainActivity.this);
             String date = new java.text.SimpleDateFormat(
-                "dd/MM/yyyy").format(
+                "dd/MM/yyyy • h:mm a").format(
                 new java.util.Date(f.lastModified()));
             String sz = f.isDirectory() ? "Folder" :
                 f.length() >= 1048576 ?
