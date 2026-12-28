@@ -1535,6 +1535,8 @@ boolean shredDelete(File f) {
                 h.removeCallbacks(r);
                 if (player != null) { player.release(); player = null; }
             })
+            .setCancelable(false)
+            .setOnDismissListener(d -> { h.removeCallbacks(r); if (player != null) { player.release(); player = null; } })
             .show();
     } catch (Exception e) {
         toast("Play ஆகல: " + e.getMessage());
