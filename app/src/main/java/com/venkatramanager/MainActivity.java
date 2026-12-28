@@ -889,9 +889,8 @@ void sendHotspot(File f) {
         progText.setText(t);
         progDlg = new AlertDialog.Builder(this)
             .setTitle("File Sharing")
-            .setView(progText)
-            .setCancelable(false).show();
-    }
+            .setCancelable(true).setPositiveButton("Close", (d,w) -> d.dismiss()).show()
+           }
     void updateProg(String name, long done, long len, long start) {
         long sec = Math.max(1, (System.currentTimeMillis() - start) / 1000);
         long speed = done / sec;
