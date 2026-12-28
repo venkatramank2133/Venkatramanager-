@@ -868,7 +868,32 @@ void sendHotspot(File f) {
     }).start();
     openHotspot();
 }
-
+    TextView progText;
+    AlertDialog progDlg;
+    void startProg(String t) {
+        progText = new TextView(this);
+        progText.setPadding(50, 40, 50, 40);
+        progText.setTextSize(17);
+        progText.setText(t);
+        progDlg = new AlertDialog.Builder(this)
+            .setTitle("File Sharing")
+            .setView(progText)
+            .setCancelable(false).show();
+    }
+    void updateProg(String name, long done, long len, long start) {
+        long sec = Math.max(1, (System.currentTimeMillis() - start) / 1000);
+        long speed = done / sec;
+        long eta = speed > 0 ? (len - done) / speed : 0;
+        int per = len > 0 ? (int) (done * 100 / len) : 0;
+        String msg = name + "\n" + (done/1048576) + " MB / " + (len/1048576)
+            + " MB  (" + per + "%)\nSpeed: " + (speed/1048576)
+            + " MB/s\nMeedhi neram: " + eta + " seconds";
+        runOnUiThread(() -> { if (progText != null) progText.setText(msg); });
+    }
+    void endProg() {
+        runOnUiThread(() -> { if (progDlg != null) progDlg.dismiss(); });
+    }
+    
 void receiveWifi() {
     toast("Sender Hotspot-ku connect panniyacha? Receiving...");
     new Thread(() -> {
@@ -879,6 +904,8 @@ void receiveWifi() {
                 new java.io.DataInputStream(s.getInputStream());
             String name = new File(in.readUTF()).getName();
             long len = in.readLong(), done = 0;
+            long start = System.currentTimeMillis();
+                runOnUiThread(() -> startProg("Receiving: " + name));
             File dir = new File("/sdcard/Download"); dir.mkdirs();
             java.io.FileOutputStream out =
                 new java.io.FileOutputStream(new File(dir, name));
@@ -886,11 +913,14 @@ void receiveWifi() {
             while (done < len && (n = in.read(buf, 0,
                     (int) Math.min(buf.length, len - done))) > 0) {
                 out.write(buf, 0, n); done += n;
+                updateProg(name, done, len, start);
             }
             out.close(); s.close();
+            endProg();
             runOnUiThread(() -> { toast("✅ வந்திடுச்சு: " + name); open(cur); });
         } catch (Exception e) {
             runOnUiThread(() -> toast("Receive ஆகல: " + e.getMessage()));
+            endProg();
         }
     }).start();
 }
