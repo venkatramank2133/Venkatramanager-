@@ -767,7 +767,7 @@ lv.setAdapter(new android.widget.BaseAdapter() {
     String[] names = {
         "Open","Rename","Delete","🔥 Shred",
         "Copy","Cut","Share","Bluetooth",
-        "Send WiFi","Hotspot","Zip","Unzip",
+        "Send Hotspot","Receive WiFi","Zip","Unzip",
         "Hide","Unhide","Favorite","Properties",
         "Select","Select All","Open With","Details"
     };
@@ -797,8 +797,10 @@ lv.setAdapter(new android.widget.BaseAdapter() {
             else if (i == 3) shredAsk(f);
             else if (i == 4) { clip = f; clipCut = false; clipList.clear(); toast("📋 Copy: " + f.getName()); }
             else if (i == 5) { clip = f; clipCut = true; clipList.clear(); toast("✂️ Cut: " + f.getName()); }
-            else if (i == 8) sendFile(f);
-            else if (i == 9) { receiveFile(); openHotspot(); }
+            else if (i == 6) shareFile(f);
+            else if (i == 7) shareFile(f);
+            else if (i == 8) sendHotspot(f);
+            else if (i == 9) receiveWifi();
             else if (i == 15 || i == 19) {
                 new AlertDialog.Builder(this)
                     .setTitle("Properties")
@@ -828,6 +830,67 @@ void openHotspot() {
             toast("Hotspot settings open panna mudiyala");
         }
     }
+}
+    void shareFile(File f) {
+    if (f.isDirectory()) { toast("Folder share panna mudiyadhu"); return; }
+    try {
+        android.os.StrictMode.setVmPolicy(
+            new android.os.StrictMode.VmPolicy.Builder().build());
+        Intent in = new Intent(Intent.ACTION_SEND);
+        in.setType("*/*");
+        in.putExtra(Intent.EXTRA_STREAM, Uri.fromFile(f));
+        in.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        startActivity(Intent.createChooser(in, "Share: " + f.getName()));
+    } catch (Exception e) { toast("Share error: " + e.getMessage()); }
+}
+
+void sendHotspot(File f) {
+    if (f.isDirectory()) { toast("Folder anuppa mudiyadhu"); return; }
+    toast("Hotspot ON pannunga, receiver connect panna file pogum");
+    new Thread(() -> {
+        try {
+            java.net.ServerSocket ss = new java.net.ServerSocket(9000);
+            java.net.Socket s = ss.accept();
+            java.io.DataOutputStream out =
+                new java.io.DataOutputStream(s.getOutputStream());
+            out.writeUTF(f.getName());
+            out.writeLong(f.length());
+            java.io.FileInputStream in = new java.io.FileInputStream(f);
+            byte[] buf = new byte[65536]; int n;
+            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+            out.flush(); in.close(); out.close(); s.close(); ss.close();
+            runOnUiThread(() -> toast("✅ அனுப்பியாச்சு: " + f.getName()));
+        } catch (Exception e) {
+            runOnUiThread(() -> toast("Send ஆகல: " + e.getMessage()));
+        }
+    }).start();
+    openHotspot();
+}
+
+void receiveWifi() {
+    toast("Sender Hotspot-ku connect panniyacha? Receiving...");
+    new Thread(() -> {
+        try {
+            java.net.Socket s = new java.net.Socket();
+            s.connect(new java.net.InetSocketAddress("192.168.43.1", 9000), 10000);
+            java.io.DataInputStream in =
+                new java.io.DataInputStream(s.getInputStream());
+            String name = new File(in.readUTF()).getName();
+            long len = in.readLong(), done = 0;
+            File dir = new File("/sdcard/Download"); dir.mkdirs();
+            java.io.FileOutputStream out =
+                new java.io.FileOutputStream(new File(dir, name));
+            byte[] buf = new byte[65536]; int n;
+            while (done < len && (n = in.read(buf, 0,
+                    (int) Math.min(buf.length, len - done))) > 0) {
+                out.write(buf, 0, n); done += n;
+            }
+            out.close(); s.close();
+            runOnUiThread(() -> { toast("✅ வந்திடுச்சு: " + name); open(cur); });
+        } catch (Exception e) {
+            runOnUiThread(() -> toast("Receive ஆகல: " + e.getMessage()));
+        }
+    }).start();
 }
 
 void shredAsk(File f) {
