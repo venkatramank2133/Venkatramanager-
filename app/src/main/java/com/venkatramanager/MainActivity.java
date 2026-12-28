@@ -610,7 +610,7 @@ void showFiles(String title, java.util.List<File> list) {
         path.setSingleLine(true);
         top.addView(path, new LinearLayout.LayoutParams(0, -2, 1));
         Button nf = new Button(this);
-        nf.setText("➕📁");
+        nf.setText("🌹");
         nf.setOnClickListener(v -> newFolder());
         top.addView(nf);
                 Button paste = new Button(this);
@@ -619,11 +619,11 @@ void showFiles(String title, java.util.List<File> list) {
         top.addView(paste);
 
         Button heart = new Button(this);
-        heart.setText(selectMode ? "❤️✓" : "🤍");
+        heart.setText(selectMode ? "❤️✓" : "🎁");
         heart.setOnClickListener(v -> {
             if (!selectMode) {
                 selectMode = true;
-                toast("🤍 Mark பண்ணுங்க, முடிஞ்சதும் ❤️ தொடுங்க");
+                toast("🎁 Mark பண்ணுங்க, முடிஞ்சதும் ❤️ தொடுங்க");
                 open(cur);
             } else heartMenu();
         });
