@@ -46,7 +46,7 @@ public class MainActivity extends Activity {
         {"Photos","Videos","Music","PDF","Documents",
          "Downloads","Camera","Screenshots","APK","All Files"},
         {"Internal Storage","SD Card","Pen Drive","FTP","Network",
-         "This PC","Storage Size","Clean Junk","Big Files","Duplicate"},
+         {"This PC","Storage Size","Clean Junk","Big Files","Duplicate","Send Hotspot","Receive WiFi"},
         {"Recycle Bin","Restore","Empty Bin","History","Favorites",
          "Pinned","Back","Forward","Up Folder","Home"},
         {"File Size","File Date","File Type","Folder Size","Count Files",
