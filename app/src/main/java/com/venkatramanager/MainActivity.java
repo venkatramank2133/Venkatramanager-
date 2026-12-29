@@ -955,12 +955,7 @@ lv.setAdapter(new android.widget.BaseAdapter() {
                 if (marked.contains(f.getPath()))
                     marked.remove(f.getPath());
                 else marked.add(f.getPath());
-                scrollPos = p.getFirstVisiblePosition();
-                android.view.View first = p.getChildAt(0);
-                scrollTop = first == null ? 0 : first.getTop();
-                restoreScroll = true;
-                open(cur);
-                            
+                  ((android.widget.BaseAdapter) p.getAdapter()).notifyDataSetChanged();
             } else if (f.isDirectory()) open(f);
             else openFile(f);
           });
