@@ -13,7 +13,6 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" /> 
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
     <application
         android:label="VenkatraManager"
@@ -51,6 +50,45 @@
                 <data android:mimeType="vnd.android.document/directory" />
                 <data android:mimeType="vnd.android.document/root" />
             </intent-filter>
+            <intent-filter android:label="Code Editor">
+    <action android:name="android.intent.action.VIEW" />
+    <action android:name="android.intent.action.EDIT" />
+    <category android:name="android.intent.category.DEFAULT" />
+    <data android:scheme="content" />
+    <data android:scheme="file" />
+    <data android:mimeType="text/x-python" />
+    <data android:mimeType="text/x-java-source" />
+    <data android:mimeType="text/x-csrc" />
+    <data android:mimeType="text/x-c++src" />
+    <data android:mimeType="text/x-csharp" />
+    <data android:mimeType="text/x-php" />
+    <data android:mimeType="text/html" />
+    <data android:mimeType="text/css" />
+    <data android:mimeType="application/javascript" />
+    <data android:mimeType="application/json" />
+    <data android:mimeType="application/xml" />
+    <data android:mimeType="text/xml" />
+    <data android:mimeType="application/x-sh" />
+</intent-filter>
+            <intent-filter android:label="Text Editor">
+    <action android:name="android.intent.action.VIEW" />
+    <action android:name="android.intent.action.EDIT" />
+    <category android:name="android.intent.category.DEFAULT" />
+    <data android:scheme="content" />
+    <data android:scheme="file" />
+    <data android:mimeType="text/*" />
+</intent-filter>
+<intent-filter android:label="Document Viewer">
+    <action android:name="android.intent.action.VIEW" />
+    <category android:name="android.intent.category.DEFAULT" />
+    <data android:scheme="content" />
+    <data android:scheme="file" />
+    <data android:mimeType="application/pdf" />
+    <data android:mimeType="application/msword" />
+    <data android:mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
+    <data android:mimeType="application/vnd.ms-excel" />
+    <data android:mimeType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
+</intent-filter>
         </activity>
                 <provider
             android:name="androidx.core.content.FileProvider"
