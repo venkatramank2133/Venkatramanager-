@@ -537,8 +537,8 @@ void showFiles(String title, java.util.List<File> list) {
         findRow.addView(find, new LinearLayout.LayoutParams(0, -2, 1));
         findRow.addView(repl, new LinearLayout.LayoutParams(0, -2, 1));
         LinearLayout btnRow = new LinearLayout(this);
-        Button bFind = new Button(this); bFind.setText("🔍 Find Next");
-        Button bPrev = new Button(this); bPrev.setText("⬆ Prev");
+        Button bFind = new Button(this); bFind.setText("f >");
+        Button bPrev = new Button(this); bPrev.setText("<");
         Button bRep = new Button(this); bRep.setText("Replace");
         Button bAll = new Button(this); bAll.setText("Replace All");
         bFind.setTextSize(12); bPrev.setTextSize(12);
