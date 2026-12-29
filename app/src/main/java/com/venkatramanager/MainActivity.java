@@ -582,7 +582,7 @@ void showFiles(String title, java.util.List<File> list) {
         nums.setIncludeFontPadding(false);
         nums.setLineSpacing(0, 1);
         nums.setTextColor(0xFF000000);
-        nums.setBackgroundColor(0xFF00A2FF);
+        nums.setBackgroundColor(0xFFE8C98A);
         EditText body = new EditText(this);
         body.setGravity(android.view.Gravity.TOP);
         body.setTextSize(fontSize[0]);
@@ -592,7 +592,7 @@ void showFiles(String title, java.util.List<File> list) {
         body.setIncludeFontPadding(false);
         body.setLineSpacing(0, 1);
         body.setTextColor(0xFF000000);
-        body.setBackgroundColor(0xFF00A2FF);
+        body.setBackgroundColor(0xFFF6E3B4);
         try {
             byte[] b = new byte[(int) f.length()];
             java.io.FileInputStream in = new java.io.FileInputStream(f);
