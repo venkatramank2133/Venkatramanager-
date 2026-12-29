@@ -1750,19 +1750,7 @@ boolean shredDelete(File f) {
     
           }
             } else if (n.endsWith(".txt") || n.endsWith(".py") || n.endsWith(".java") || n.endsWith(".c") || n.endsWith(".cpp") || n.endsWith(".h") || n.endsWith(".cs") || n.endsWith(".php") || n.endsWith(".html") || n.endsWith(".css") || n.endsWith(".js") || n.endsWith(".json") || n.endsWith(".xml") || n.endsWith(".sh") || n.endsWith(".md") || n.endsWith(".log") || n.endsWith(".csv") || n.endsWith(".ini") || n.endsWith(".cfg") || n.endsWith(".kt") || n.endsWith(".gradle") || n.endsWith(".properties")) {
-                StringBuilder sb = new StringBuilder();
-                BufferedReader br = new BufferedReader(
-                    new FileReader(f));
-                String line;
-                while ((line = br.readLine()) != null)
-                    sb.append(line).append("\n");
-                br.close();
-                TextView tv = new TextView(this);
-                tv.setText(sb.toString());
-                tv.setPadding(30, 30, 30, 30);
-                ScrollView sv = new ScrollView(this);
-                sv.addView(tv);
-                setContentView(sv);
+                textEditor(f);
             } else {
                 toast(f.getName() + "\n" + (f.length()/1024) +
                       " KB\nஇந்த type அடுத்து வரும்");
