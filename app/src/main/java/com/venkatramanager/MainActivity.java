@@ -783,7 +783,7 @@ lv.setAdapter(new android.widget.BaseAdapter() {
         "Copy","Cut","Share","Bluetooth",
         "Send Hotspot","Receive WiFi","Zip","Unzip",
         "Hide","Unhide","Favorite","Properties",
-        "Select","Select All","Open With","Details"
+        "Select","Select All","Open With","Unselect All"
     };
     GridLayout grid = new GridLayout(this);
     grid.setColumnCount(4);
@@ -815,12 +815,44 @@ lv.setAdapter(new android.widget.BaseAdapter() {
             else if (i == 7) shareFile(f);
             else if (i == 8) sendHotspot(f);
             else if (i == 9) receiveWifi();
-            else if (i == 15 || i == 19) {
+            else if (i == 15) {
                 new AlertDialog.Builder(this)
                     .setTitle("Properties")
                     .setMessage("Name: " + f.getName() + "\nPath: " + f.getPath() + "\nSize: " + (f.length()/1024) + " KB")
                     .setPositiveButton("OK", null).show();
             }
+                else if (i == 16) {
+    selectMode = true;
+    if (marked.contains(f.getPath())) marked.remove(f.getPath());
+    else marked.add(f.getPath());
+    toast("✅ " + marked.size() + " selected");
+    open(cur);
+}
+else if (i == 17) {
+    selectMode = true;
+    for (File x : list) marked.add(x.getPath());
+    toast("✅ " + marked.size() + " selected");
+    open(cur);
+}
+    else if (i == 18) {
+    if (f.isDirectory()) { toast("📁 Folder open with mudiyathu"); return; }
+    try {
+        String ext = android.webkit.MimeTypeMap.getFileExtensionFromUrl(f.getName());
+        String mime = android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext.toLowerCase());
+        Intent it = new Intent(Intent.ACTION_VIEW);
+        it.setDataAndType(Uri.fromFile(f), mime == null ? "*/*" : mime);
+        it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        startActivity(Intent.createChooser(it, "Open With"));
+    } catch (Exception e) {
+        toast("❌ Open panna mudiyala: " + e.getMessage());
+    }
+}
+else if (i == 19) {
+    marked.clear();
+    selectMode = false;
+    toast("⬜ Unselect all");
+    open(cur);
+}
             else toast(names[i] + " coming soon");
         });
         grid.addView(btn);
@@ -1467,7 +1499,7 @@ boolean shredDelete(File f) {
                 android.view.WindowManager
                 .LayoutParams.FLAG_KEEP_SCREEN_ON);
             Button back = new Button(this);
-            back.setText("⬅ Back");
+            back.setText("⬅");
             back.setTag("backBtn");
             back.setTextSize(18);
             back.setTextColor(0xFFFFFFFF);
