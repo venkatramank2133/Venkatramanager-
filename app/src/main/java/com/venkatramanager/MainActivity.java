@@ -501,7 +501,7 @@ void showFiles(String title, java.util.List<File> list) {
     }
      
             void textEditor(File f) {
-        float[] fontSize = {13f};
+        float[] fontSize = {8f};
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         LinearLayout topRow = new LinearLayout(this);
@@ -620,7 +620,7 @@ void showFiles(String title, java.util.List<File> list) {
             toast("🔍 " + (int) fontSize[0]);
         });
         bMinus.setOnClickListener(v -> {
-            if (fontSize[0] > 8) fontSize[0]--;
+            if (fontSize[0] > 4) fontSize[0]--;
             body.setTextSize(fontSize[0]);
             nums.setTextSize(fontSize[0]);
             toast("🔍 " + (int) fontSize[0]);
@@ -721,6 +721,25 @@ void showFiles(String title, java.util.List<File> list) {
         ScrollView scroll = new ScrollView(this);
         scroll.addView(hsv);
         root.addView(topRow);
+                        name.setSingleLine(true);
+        find.setSingleLine(true);
+        repl.setSingleLine(true);
+        from.setSingleLine(true);
+        to.setSingleLine(true);
+        for (Button b : new Button[]{bMinus, bPlus, save, bMenu,
+                bFind, bPrev, bRep, bAll, bSel, bDel, bLineRep}) {
+            b.setMinWidth(0);
+            b.setMinimumWidth(0);
+            b.setMinHeight(0);
+            b.setMinimumHeight(0);
+            b.setPadding(4, 4, 4, 4);
+        }
+        bMinus.setLayoutParams(new LinearLayout.LayoutParams(110, -2));
+        bPlus.setLayoutParams(new LinearLayout.LayoutParams(110, -2));
+        save.setLayoutParams(new LinearLayout.LayoutParams(110, -2));
+        bMenu.setLayoutParams(new LinearLayout.LayoutParams(90, -2));
+        nums.setPadding(2, 8, 2, 8);
+        body.setPadding(2, 8, 8, 8);    
         root.addView(tools);
         root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
         setContentView(root);
