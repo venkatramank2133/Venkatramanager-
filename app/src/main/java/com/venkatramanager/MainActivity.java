@@ -507,6 +507,170 @@ void showFiles(String title, java.util.List<File> list) {
         root.addView(save);
         setContentView(root);
     }
+            void textEditor(File f) {
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        EditText name = new EditText(this);
+        name.setText(f.getName());
+        name.setTextSize(14);
+        LinearLayout findRow = new LinearLayout(this);
+        EditText find = new EditText(this);
+        find.setHint("Find");
+        find.setTextSize(13);
+        EditText repl = new EditText(this);
+        repl.setHint("Replace");
+        repl.setTextSize(13);
+        findRow.addView(find, new LinearLayout.LayoutParams(0, -2, 1));
+        findRow.addView(repl, new LinearLayout.LayoutParams(0, -2, 1));
+        LinearLayout btnRow = new LinearLayout(this);
+        Button bFind = new Button(this); bFind.setText("🔍 Find");
+        Button bRep = new Button(this); bRep.setText("Replace");
+        Button bAll = new Button(this); bAll.setText("Replace All");
+        Button save = new Button(this); save.setText("💾 Save");
+        btnRow.addView(bFind, new LinearLayout.LayoutParams(0, -2, 1));
+        btnRow.addView(bRep, new LinearLayout.LayoutParams(0, -2, 1));
+        btnRow.addView(bAll, new LinearLayout.LayoutParams(0, -2, 1));
+        btnRow.addView(save, new LinearLayout.LayoutParams(0, -2, 1));
+        LinearLayout lineRow = new LinearLayout(this);
+        EditText from = new EditText(this);
+        from.setHint("From");
+        from.setInputType(2);
+        from.setTextSize(13);
+        EditText to = new EditText(this);
+        to.setHint("To");
+        to.setInputType(2);
+        to.setTextSize(13);
+        Button bSel = new Button(this); bSel.setText("Select");
+        Button bDel = new Button(this); bDel.setText("🗑 Delete");
+        Button bLineRep = new Button(this); bLineRep.setText("Replace");
+        lineRow.addView(from, new LinearLayout.LayoutParams(0, -2, 1));
+        lineRow.addView(to, new LinearLayout.LayoutParams(0, -2, 1));
+        lineRow.addView(bSel, new LinearLayout.LayoutParams(0, -2, 1));
+        lineRow.addView(bDel, new LinearLayout.LayoutParams(0, -2, 1));
+        lineRow.addView(bLineRep, new LinearLayout.LayoutParams(0, -2, 1));
+        TextView nums = new TextView(this);
+        nums.setTextSize(13);
+        nums.setTypeface(android.graphics.Typeface.MONOSPACE);
+        nums.setGravity(android.view.Gravity.TOP | android.view.Gravity.END);
+        nums.setPadding(8, 16, 8, 16);
+        nums.setTextColor(0xFF888888);
+        EditText body = new EditText(this);
+        body.setGravity(android.view.Gravity.TOP);
+        body.setTextSize(13);
+        body.setTypeface(android.graphics.Typeface.MONOSPACE);
+        body.setHorizontallyScrolling(true);
+        body.setPadding(8, 16, 8, 16);
+        try {
+            byte[] b = new byte[(int) f.length()];
+            java.io.FileInputStream in = new java.io.FileInputStream(f);
+            in.read(b);
+            in.close();
+            body.setText(new String(b));
+        } catch (Exception e) {
+            toast("Open ஆகல: " + e.getMessage());
+        }
+        Runnable updateNums = () -> {
+            int lines = body.getText().toString().split("\n", -1).length;
+            StringBuilder sb = new StringBuilder();
+            for (int i = 1; i <= lines; i++) sb.append(i).append("\n");
+            nums.setText(sb.toString());
+        };
+        updateNums.run();
+        body.addTextChangedListener(new android.text.TextWatcher() {
+            public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
+            public void onTextChanged(CharSequence s, int a, int b, int c) {}
+            public void afterTextChanged(android.text.Editable s) { updateNums.run(); }
+        });
+        bFind.setOnClickListener(v -> {
+            String q = find.getText().toString();
+            if (q.isEmpty()) return;
+            String t = body.getText().toString();
+            int i = t.indexOf(q, body.getSelectionEnd());
+            if (i < 0) i = t.indexOf(q);
+            if (i < 0) { toast("❌ கிடைக்கல"); return; }
+            body.requestFocus();
+            body.setSelection(i, i + q.length());
+        });
+        bRep.setOnClickListener(v -> {
+            String q = find.getText().toString();
+            if (q.isEmpty()) return;
+            int s = body.getSelectionStart(), e = body.getSelectionEnd();
+            if (s >= 0 && e > s && body.getText().toString().substring(s, e).equals(q)) {
+                body.getText().replace(s, e, repl.getText().toString());
+            }
+            bFind.performClick();
+        });
+        bAll.setOnClickListener(v -> {
+            String q = find.getText().toString();
+            if (q.isEmpty()) return;
+            String t = body.getText().toString();
+            int count = t.split(java.util.regex.Pattern.quote(q), -1).length - 1;
+            body.setText(t.replace(q, repl.getText().toString()));
+            toast("✅ " + count + " replace ஆச்சு");
+        });
+        java.util.function.Supplier<int[]> range = () -> {
+            try {
+                int a = Integer.parseInt(from.getText().toString());
+                int b = Integer.parseInt(to.getText().toString());
+                if (a > b) { int x = a; a = b; b = x; }
+                String t = body.getText().toString();
+                int start = 0, line = 1;
+                while (line < a && start < t.length()) {
+                    if (t.charAt(start) == '\n') line++;
+                    start++;
+                }
+                int end = start;
+                while (line <= b && end < t.length()) {
+                    if (t.charAt(end) == '\n') line++;
+                    end++;
+                }
+                return new int[]{start, end};
+            } catch (Exception e) {
+                toast("❌ Line number போடுங்க");
+                return null;
+            }
+        };
+        bSel.setOnClickListener(v -> {
+            int[] r = range.get();
+            if (r == null) return;
+            body.requestFocus();
+            body.setSelection(r[0], r[1]);
+        });
+        bDel.setOnClickListener(v -> {
+            int[] r = range.get();
+            if (r == null) return;
+            body.getText().delete(r[0], r[1]);
+            toast("🗑 Delete ஆச்சு");
+        });
+        bLineRep.setOnClickListener(v -> {
+            int[] r = range.get();
+            if (r == null) return;
+            body.getText().replace(r[0], r[1], repl.getText().toString() + "\n");
+            toast("✅ Replace ஆச்சு");
+        });
+        save.setOnClickListener(v -> {
+            try {
+                File out = new File(f.getParentFile(), name.getText().toString());
+                java.io.FileWriter w = new java.io.FileWriter(out);
+                w.write(body.getText().toString());
+                w.close();
+                toast("✅ Save ஆச்சு: " + out.getName());
+            } catch (Exception e) {
+                toast("Save ஆகல: " + e.getMessage());
+            }
+        });
+        LinearLayout codeRow = new LinearLayout(this);
+        codeRow.addView(nums);
+        codeRow.addView(body, new LinearLayout.LayoutParams(0, -2, 1));
+        ScrollView scroll = new ScrollView(this);
+        scroll.addView(codeRow);
+        root.addView(name);
+        root.addView(findRow);
+        root.addView(btnRow);
+        root.addView(lineRow);
+        root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
+        setContentView(root);
+    }
 
     void photoEditor() {
         toast("🖼️ Photo file-அ நீளமா அழுத்தி Open பண்ணுங்க");
@@ -1585,7 +1749,7 @@ boolean shredDelete(File f) {
         toast("Play ஆகல: " + e.getMessage());
     
           }
-            } else if (n.endsWith(".txt")) {
+            } else if (n.endsWith(".txt") || n.endsWith(".py") || n.endsWith(".java") || n.endsWith(".c") || n.endsWith(".cpp") || n.endsWith(".h") || n.endsWith(".cs") || n.endsWith(".php") || n.endsWith(".html") || n.endsWith(".css") || n.endsWith(".js") || n.endsWith(".json") || n.endsWith(".xml") || n.endsWith(".sh") || n.endsWith(".md") || n.endsWith(".log") || n.endsWith(".csv") || n.endsWith(".ini") || n.endsWith(".cfg") || n.endsWith(".kt") || n.endsWith(".gradle") || n.endsWith(".properties")) {
                 StringBuilder sb = new StringBuilder();
                 BufferedReader br = new BufferedReader(
                     new FileReader(f));
