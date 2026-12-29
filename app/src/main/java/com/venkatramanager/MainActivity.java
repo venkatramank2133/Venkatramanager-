@@ -499,59 +499,99 @@ void showFiles(String title, java.util.List<File> list) {
         root.addView(save);
         setContentView(root);
     }
+     
             void textEditor(File f) {
+        float[] fontSize = {13f};
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout topRow = new LinearLayout(this);
         EditText name = new EditText(this);
         name.setText(f.getName());
-        name.setTextSize(14);
+        name.setTextSize(13);
+        name.setPadding(8, 4, 8, 4);
+        name.setMinHeight(0);
+        Button bMinus = new Button(this); bMinus.setText("A-");
+        Button bPlus = new Button(this); bPlus.setText("A+");
+        Button save = new Button(this); save.setText("💾");
+        Button bMenu = new Button(this); bMenu.setText("⋮");
+        bMenu.setTextSize(20);
+        topRow.addView(name, new LinearLayout.LayoutParams(0, -2, 1));
+        topRow.addView(bMinus);
+        topRow.addView(bPlus);
+        topRow.addView(save);
+        topRow.addView(bMenu);
+        LinearLayout tools = new LinearLayout(this);
+        tools.setOrientation(LinearLayout.VERTICAL);
+        tools.setVisibility(android.view.View.GONE);
         LinearLayout findRow = new LinearLayout(this);
         EditText find = new EditText(this);
         find.setHint("Find");
-        find.setTextSize(13);
+        find.setTextSize(12);
+        find.setPadding(8, 4, 8, 4);
+        find.setMinHeight(0);
         EditText repl = new EditText(this);
         repl.setHint("Replace");
-        repl.setTextSize(13);
+        repl.setTextSize(12);
+        repl.setPadding(8, 4, 8, 4);
+        repl.setMinHeight(0);
         findRow.addView(find, new LinearLayout.LayoutParams(0, -2, 1));
         findRow.addView(repl, new LinearLayout.LayoutParams(0, -2, 1));
         LinearLayout btnRow = new LinearLayout(this);
-        Button bFind = new Button(this); bFind.setText("🔍 Find");
+        Button bFind = new Button(this); bFind.setText("🔍 Find Next");
+        Button bPrev = new Button(this); bPrev.setText("⬆ Prev");
         Button bRep = new Button(this); bRep.setText("Replace");
         Button bAll = new Button(this); bAll.setText("Replace All");
-        Button save = new Button(this); save.setText("💾 Save");
+        bFind.setTextSize(12); bPrev.setTextSize(12);
+        bRep.setTextSize(12); bAll.setTextSize(12);
         btnRow.addView(bFind, new LinearLayout.LayoutParams(0, -2, 1));
+        btnRow.addView(bPrev, new LinearLayout.LayoutParams(0, -2, 1));
         btnRow.addView(bRep, new LinearLayout.LayoutParams(0, -2, 1));
         btnRow.addView(bAll, new LinearLayout.LayoutParams(0, -2, 1));
-        btnRow.addView(save, new LinearLayout.LayoutParams(0, -2, 1));
         LinearLayout lineRow = new LinearLayout(this);
         EditText from = new EditText(this);
         from.setHint("From");
         from.setInputType(2);
-        from.setTextSize(13);
+        from.setTextSize(12);
+        from.setPadding(8, 4, 8, 4);
+        from.setMinHeight(0);
         EditText to = new EditText(this);
         to.setHint("To");
         to.setInputType(2);
-        to.setTextSize(13);
+        to.setTextSize(12);
+        to.setPadding(8, 4, 8, 4);
+        to.setMinHeight(0);
         Button bSel = new Button(this); bSel.setText("Select");
         Button bDel = new Button(this); bDel.setText("🗑 Delete");
         Button bLineRep = new Button(this); bLineRep.setText("Replace");
+        bSel.setTextSize(12); bDel.setTextSize(12); bLineRep.setTextSize(12);
         lineRow.addView(from, new LinearLayout.LayoutParams(0, -2, 1));
         lineRow.addView(to, new LinearLayout.LayoutParams(0, -2, 1));
         lineRow.addView(bSel, new LinearLayout.LayoutParams(0, -2, 1));
         lineRow.addView(bDel, new LinearLayout.LayoutParams(0, -2, 1));
         lineRow.addView(bLineRep, new LinearLayout.LayoutParams(0, -2, 1));
+        tools.addView(findRow);
+        tools.addView(btnRow);
+        tools.addView(lineRow);
+        bMenu.setOnClickListener(v ->
+            tools.setVisibility(tools.getVisibility() == android.view.View.GONE
+                ? android.view.View.VISIBLE : android.view.View.GONE));
         TextView nums = new TextView(this);
-        nums.setTextSize(13);
+        nums.setTextSize(fontSize[0]);
         nums.setTypeface(android.graphics.Typeface.MONOSPACE);
         nums.setGravity(android.view.Gravity.TOP | android.view.Gravity.END);
-        nums.setPadding(8, 16, 8, 16);
+        nums.setPadding(8, 8, 8, 8);
+        nums.setIncludeFontPadding(false);
+        nums.setLineSpacing(0, 1);
         nums.setTextColor(0xFF888888);
         EditText body = new EditText(this);
         body.setGravity(android.view.Gravity.TOP);
-        body.setTextSize(13);
+        body.setTextSize(fontSize[0]);
         body.setTypeface(android.graphics.Typeface.MONOSPACE);
         body.setHorizontallyScrolling(true);
-        body.setPadding(8, 16, 8, 16);
+        body.setPadding(8, 8, 8, 8);
+        body.setIncludeFontPadding(false);
+        body.setLineSpacing(0, 1);
+        body.setBackground(null);
         try {
             byte[] b = new byte[(int) f.length()];
             java.io.FileInputStream in = new java.io.FileInputStream(f);
@@ -573,12 +613,34 @@ void showFiles(String title, java.util.List<File> list) {
             public void onTextChanged(CharSequence s, int a, int b, int c) {}
             public void afterTextChanged(android.text.Editable s) { updateNums.run(); }
         });
+        bPlus.setOnClickListener(v -> {
+            if (fontSize[0] < 30) fontSize[0]++;
+            body.setTextSize(fontSize[0]);
+            nums.setTextSize(fontSize[0]);
+            toast("🔍 " + (int) fontSize[0]);
+        });
+        bMinus.setOnClickListener(v -> {
+            if (fontSize[0] > 8) fontSize[0]--;
+            body.setTextSize(fontSize[0]);
+            nums.setTextSize(fontSize[0]);
+            toast("🔍 " + (int) fontSize[0]);
+        });
         bFind.setOnClickListener(v -> {
             String q = find.getText().toString();
             if (q.isEmpty()) return;
             String t = body.getText().toString();
             int i = t.indexOf(q, body.getSelectionEnd());
             if (i < 0) i = t.indexOf(q);
+            if (i < 0) { toast("❌ கிடைக்கல"); return; }
+            body.requestFocus();
+            body.setSelection(i, i + q.length());
+        });
+        bPrev.setOnClickListener(v -> {
+            String q = find.getText().toString();
+            if (q.isEmpty()) return;
+            String t = body.getText().toString();
+            int i = t.lastIndexOf(q, body.getSelectionStart() - 1);
+            if (i < 0) i = t.lastIndexOf(q);
             if (i < 0) { toast("❌ கிடைக்கல"); return; }
             body.requestFocus();
             body.setSelection(i, i + q.length());
@@ -653,17 +715,17 @@ void showFiles(String title, java.util.List<File> list) {
         });
         LinearLayout codeRow = new LinearLayout(this);
         codeRow.addView(nums);
-        codeRow.addView(body, new LinearLayout.LayoutParams(0, -2, 1));
+        codeRow.addView(body, new LinearLayout.LayoutParams(-2, -2));
+        android.widget.HorizontalScrollView hsv = new android.widget.HorizontalScrollView(this);
+        hsv.addView(codeRow);
         ScrollView scroll = new ScrollView(this);
-        scroll.addView(codeRow);
-        root.addView(name);
-        root.addView(findRow);
-        root.addView(btnRow);
-        root.addView(lineRow);
+        scroll.addView(hsv);
+        root.addView(topRow);
+        root.addView(tools);
         root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
         setContentView(root);
     }
-
+                }
     void photoEditor() {
         toast("🖼️ Photo file-அ நீளமா அழுத்தி Open பண்ணுங்க");
     }
