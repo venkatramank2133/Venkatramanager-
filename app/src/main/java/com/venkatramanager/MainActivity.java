@@ -41,7 +41,7 @@ public class MainActivity extends Activity {
          "New Folder","New File","Select All","Share","Properties"},
         {"Search","Sort Name","Sort Date","Sort Size","Hidden Files",
          "List View","Grid View","Refresh","Recent","Bookmark"},
-        {"Zip","Extract","Send Bluetooth","Send WhatsApp","Open With","Send WiFi","Receive WiFi",
+        {"Zip","Extract","Send Bluetooth","Send WhatsApp","Open With",
          "Print","Shortcut","Move To","Copy To","Send To"},
         {"Photos","Videos","Music","PDF","Documents",
          "Downloads","Camera","Screenshots","APK","All Files"},
@@ -209,8 +209,14 @@ root.addView(lab, llp);
         java.util.List<Integer> idx =
             new java.util.ArrayList<>();
         for (int k = 0; k < tools[zone].length; k++) {
-            if (zone == 7 && (k == 3 || k == 5))
-                continue;
+                boolean ok =
+                zone == 3 ||
+                (zone == 4 && k != 3 && k != 4 && k != 5) ||
+                (zone == 7 && k != 3 && k != 5) ||
+                (zone == 5 && k == 9) ||
+                (zone == 9 && (k == 8 || k == 9)) ||
+                (zone == 8 && k == 0);
+            if (!ok) continue;    
             nm.add(tools[zone][k]);
             idx.add(k);
         }
@@ -1238,41 +1244,7 @@ boolean shredDelete(File f) {
         f.renameTo(renamed);
         return renamed.delete();
     } catch (Exception e) { return false; }
-}
-    
-    void fileOptionsOld(File f) {
-        String[] o = {"Open","Rename","Delete",
-              "Copy","Cut","Properties",
-              "Send WiFi","Receive WiFi"};
-        new AlertDialog.Builder(this)
-            .setTitle(f.getName())
-            .setItems(o, (d, i) -> {
-                if (i == 0) {
-                    if (f.isDirectory()) open(f);
-                    else openFile(f);
-                } else if (i == 1) renameFile(f);
-                else if (i == 2) deleteAsk(f);
-                else if (i == 3) {
-                    clip = f; clipCut = false; clipList.clear();
-                    toast("📋 Copy: " + f.getName());
-                } else if (i == 4) {
-                    clip = f; clipCut = true; clipList.clear();
-                    toast("✂️ Cut: " + f.getName());
-               } else if (i == 6) sendFile(f);
-                else if (i == 7) receiveFile();
-                else {
-                    new AlertDialog.Builder(this)
-                        .setTitle("Properties")
-    
-                    
-                        .setMessage("Name: " + f.getName() +
-                            "\nPath: " + f.getPath() +
-                            "\nSize: " + (f.length()/1024) + " KB")
-                        .setPositiveButton("OK", null).show();
-                }
-            }).show();
-    }
-
+}     
     void renameFile(File f) {
         EditText et = new EditText(this);
         et.setText(f.getName());
@@ -1454,7 +1426,14 @@ boolean shredDelete(File f) {
             new AlertDialog.Builder(this)
                 .setTitle("🗄️ " + f.getName())
                 .setMessage(sb.toString())
-                .setPositiveButton("OK", null).show();
+                .setPositiveButton("📂 Extract",
+                            (d, w) -> {
+                                if (cur == null)
+                                    cur = f.getParentFile();
+                               unzipFile(f);
+         })
+                .setNegativeButton("OK", null)
+                        .show();
         } catch (Exception ex) {
             toast("Zip file இல்ல");
         }
