@@ -738,8 +738,9 @@ void showFiles(String title, java.util.List<File> list) {
         bPlus.setLayoutParams(new LinearLayout.LayoutParams(110, -2));
         save.setLayoutParams(new LinearLayout.LayoutParams(110, -2));
         bMenu.setLayoutParams(new LinearLayout.LayoutParams(90, -2));
-        nums.setPadding(2, 8, 2, 8);
-        body.setPadding(2, 8, 8, 8);    
+        nums.setPadding(0, 8, 4, 8);
+        body.setPadding(0, 8, 8, 8);
+        nums.setLayoutParams(new LinearLayout.LayoutParams(60, -2));
         root.addView(tools);
         root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
         setContentView(root);
