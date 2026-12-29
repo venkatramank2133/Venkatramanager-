@@ -514,7 +514,7 @@ void showFiles(String title, java.util.List<File> list) {
         Button bPlus = new Button(this); bPlus.setText("A+");
         Button save = new Button(this); save.setText("💾");
         Button bMenu = new Button(this); bMenu.setText("⋮");
-        bMenu.setTextSize(20);
+        bMenu.setTextSize(16);
         topRow.addView(name, new LinearLayout.LayoutParams(0, -2, 1));
         topRow.addView(bMinus);
         topRow.addView(bPlus);
@@ -567,7 +567,6 @@ void showFiles(String title, java.util.List<File> list) {
         lineRow.addView(from, new LinearLayout.LayoutParams(0, -2, 1));
         lineRow.addView(to, new LinearLayout.LayoutParams(0, -2, 1));
         lineRow.addView(bSel, new LinearLayout.LayoutParams(0, -2, 1));
-        lineRow.addView(bDel, new LinearLayout.LayoutParams(0, -2, 1));
         lineRow.addView(bLineRep, new LinearLayout.LayoutParams(0, -2, 1));
         tools.addView(findRow);
         tools.addView(btnRow);
@@ -582,7 +581,8 @@ void showFiles(String title, java.util.List<File> list) {
         nums.setPadding(8, 8, 8, 8);
         nums.setIncludeFontPadding(false);
         nums.setLineSpacing(0, 1);
-        nums.setTextColor(0xFF888888);
+        nums.setTextColor(0xFF000000);
+        nums.setBackgroundColor(0xFF00A2FF);
         EditText body = new EditText(this);
         body.setGravity(android.view.Gravity.TOP);
         body.setTextSize(fontSize[0]);
@@ -591,7 +591,8 @@ void showFiles(String title, java.util.List<File> list) {
         body.setPadding(8, 8, 8, 8);
         body.setIncludeFontPadding(false);
         body.setLineSpacing(0, 1);
-        body.setBackground(null);
+        body.setTextColor(0xFF000000);
+        body.setBackgroundColor(0xFF00A2FF);
         try {
             byte[] b = new byte[(int) f.length()];
             java.io.FileInputStream in = new java.io.FileInputStream(f);
