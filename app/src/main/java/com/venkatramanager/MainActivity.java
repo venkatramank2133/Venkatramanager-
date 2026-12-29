@@ -928,6 +928,8 @@ lv.setAdapter(new android.widget.BaseAdapter() {
             tv.setTextSize(13);
             tv.setGravity(17);
             tv.setPadding(5, 10, 5, 0);
+            tv.setSingleLine(true);
+            tv.setEllipsize(android.text.TextUtils.TruncateAt.END);
             row.addView(tv);
 
             TextView dt = new TextView(MainActivity.this);
