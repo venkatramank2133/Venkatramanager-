@@ -725,7 +725,6 @@ void showFiles(String title, java.util.List<File> list) {
         root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
         setContentView(root);
     }
-                }
     void photoEditor() {
         toast("🖼️ Photo file-அ நீளமா அழுத்தி Open பண்ணுங்க");
     }
