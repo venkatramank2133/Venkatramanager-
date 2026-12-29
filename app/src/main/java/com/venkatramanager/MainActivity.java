@@ -976,9 +976,8 @@ lv.setAdapter(new android.widget.BaseAdapter() {
         setContentView(root);
                 if (restoreScroll) {
             restoreScroll = false;
-            lv.post(() -> lv.setSelectionFromTop(
-                scrollPos, scrollTop));
-                }
+        lv.post(() -> lv.setSelection(scrollPos));
+      }
     }
         java.util.List<File> list = new java.util.ArrayList<>();
         boolean selectMode = false;
