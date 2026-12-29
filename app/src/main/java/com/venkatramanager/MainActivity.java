@@ -1913,7 +1913,7 @@ void receiveFile() {
                 new java.io.DataInputStream(s.getInputStream());
             String name = in.readUTF();
             long len = in.readLong();
-            File dir = new File("/sdcard/Download");
+            File dir = new File("/sdcard/Download/ShareMeReceive");
             dir.mkdirs();
             java.io.FileOutputStream out =
                 new java.io.FileOutputStream(new File(dir, name));
@@ -2117,7 +2117,7 @@ android.graphics.Bitmap emoji(String s) {
                         long len = in.readLong(), done = 0;
                         long start = System.currentTimeMillis();
                         runOnUiThread(() -> startProg("Receiving: " + name));
-                        File dir = new File("/sdcard/Download"); dir.mkdirs();
+                        File dir = new File("/sdcard/Download/ShareMeReceive"); dir.mkdirs();
                         java.io.FileOutputStream fo = new java.io.FileOutputStream(new File(dir, name));
                         byte[] buf = new byte[65536]; int n;
                         while (done < len && (n = in.read(buf, 0, (int) Math.min(buf.length, len - done))) > 0) {
