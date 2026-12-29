@@ -2246,7 +2246,7 @@ android.graphics.Bitmap emoji(String s) {
                 if (i == 0) shareMeSend();
                 else if (i == 1) shareMeReceive();
                 else if (i == 2) newFolder();
-                else toast("New File அடுத்து வரும் மேதாவி");
+                else if (i == 3) newFile();
             }).show();
     }
 }
