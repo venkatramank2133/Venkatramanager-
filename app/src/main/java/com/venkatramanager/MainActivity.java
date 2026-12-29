@@ -109,15 +109,7 @@ public class MainActivity extends Activity {
                     Uri.parse("package:" + getPackageName())));
             } catch (Exception e) { }
         }
-                else if (Build.VERSION.SDK_INT >= 26 &&
-            !getPackageManager()
-                .canRequestPackageInstalls()) {
-            try {
-                startActivity(new Intent(
-                    Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                    Uri.parse("package:" + getPackageName())));
-            } catch (Exception e) { }
-                }
+                
     }
 
     void showHome() {
