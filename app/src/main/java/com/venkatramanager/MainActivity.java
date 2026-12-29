@@ -1850,7 +1850,20 @@ boolean shredDelete(File f) {
             })
             .setNegativeButton("Cancel", null).show();
     }
-
+    void newFile() {
+        EditText et = new EditText(this);
+        et.setHint("File பேர், எ.கா test.txt");
+        new AlertDialog.Builder(this)
+            .setTitle("New File").setView(et)
+            .setPositiveButton("OK", (d, i) -> {
+                try {
+                    File f = new File(cur, et.getText().toString());
+                    toast(f.createNewFile() ? "✅ " + f.getName() : "ஆகல, ஏற்கனவே இருக்கு");
+                } catch (Exception e) { toast("ஆகல: " + e.getMessage()); }
+                open(cur);
+            })
+            .setNegativeButton("Cancel", null).show();
+    }
     void goBack() {
         File sd = Environment.getExternalStorageDirectory();
         if (cur == null || cur.equals(sd)) showHome();
