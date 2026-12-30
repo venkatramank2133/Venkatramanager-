@@ -2238,8 +2238,7 @@ android.graphics.Bitmap emoji(String s) {
                 else if (i == 2) newFolder();
                 else if (i == 3) newFile();
             }).show();
-    }
-}
+   }
     void castToTV(File f) {
         if (f.isDirectory()) {
             toast("Folder TV Play பண்ண முடியாது");
@@ -2442,3 +2441,4 @@ android.graphics.Bitmap emoji(String s) {
             } catch (Exception e) { }
         }).start();
     }
+}
