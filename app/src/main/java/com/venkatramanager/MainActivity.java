@@ -2255,6 +2255,7 @@ android.graphics.Bitmap emoji(String s) {
         String[][] tb = {{"⬅️ Back", "4"},
             {"🏠 Home", "3"}, {"⌨️ Keyboard", "0"},
             {"▶️ Play", "-1"}, {"⏸️", "-2"}};
+            {"✖️", "-3"}};
         for (String[] b : tb) {
             Button btn = new Button(this);
             btn.setText(b[0]);
@@ -2265,7 +2266,8 @@ android.graphics.Bitmap emoji(String s) {
                 if (k > 0) castTcpCmd("KEY " + k);
                 else if (k == 0) remoteKeyboard();
                 else if (k == -1) remotePlay();
-                else castTcpCmd("PAUSE");
+                else if (k == -2) castTcpCmd("PAUSE");
+                else showHome();
             });
             top.addView(btn);
         }
@@ -2328,10 +2330,7 @@ android.graphics.Bitmap emoji(String s) {
         }
         main.addView(joy);
 
-        AlertDialog dlg = new AlertDialog.Builder(this)
-            .setView(main)
-            .setNegativeButton("✖️ Close", null).show();
-        dlg.getWindow().setLayout(-1, -1);
+      setContentView(main);
     }
 
     void remoteKeyboard() {
