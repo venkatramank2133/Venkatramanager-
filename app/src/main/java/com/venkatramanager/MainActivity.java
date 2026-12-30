@@ -176,6 +176,16 @@ public class MainActivity extends Activity {
                 }
             });
             root.addView(btn);
+                        btn.setTag(z);
+            btn.setFocusable(true);
+            btn.setOnClickListener(v ->
+                showTools((Integer) v.getTag()));
+            btn.setOnFocusChangeListener((v, has) -> {
+                v.setScaleX(has ? 1.3f : 1f);
+                v.setScaleY(has ? 1.3f : 1f);
+            });
+            if (z == 4)
+                btn.post(() -> btn.requestFocus());
            TextView lab = new TextView(this);
 lab.setText(title[z]);
 lab.setTextColor(0xFFFFFFFF);
