@@ -929,6 +929,8 @@ lv.setAdapter(new android.widget.BaseAdapter() {
                 LinearLayout.VERTICAL :
                 LinearLayout.HORIZONTAL);
         row.setPadding(10, 10, 10, 10);
+        row.setLayoutParams(new android.widget.AbsListView
+                .LayoutParams(-1, -2));
         ImageView iv = new ImageView(MainActivity.this);
         iv.setLayoutParams(new LinearLayout.LayoutParams(140, 140));
         iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
@@ -946,6 +948,9 @@ lv.setAdapter(new android.widget.BaseAdapter() {
             tv.setPadding(5, 10, 5, 0);
             tv.setSingleLine(true);
             tv.setEllipsize(android.text.TextUtils.TruncateAt.END);
+                    tv.setLayoutParams(gridMode
+             ? new LinearLayout.LayoutParams(-1, -2)
+             : new LinearLayout.LayoutParams(0, -2, 1));
             row.addView(tv);
 
             TextView dt = new TextView(MainActivity.this);
@@ -961,6 +966,7 @@ lv.setAdapter(new android.widget.BaseAdapter() {
             dt.setTextSize(11);
             dt.setGravity(17);
             dt.setPadding(5, 2, 5, 10);
+            dt.setSingleLine(true);
             row.addView(dt);
         return row;
     }
