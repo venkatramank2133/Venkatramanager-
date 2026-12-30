@@ -70,12 +70,14 @@ public class MainActivity extends Activity {
     File castFile;
     boolean castServerOn = false;
     boolean castReceiverOn = false;
-
+    String tvIp;
+    TextView cursorView;
+    float curX, curY;
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         askPermission();
-        startCastReceiver();
+        startCastTcp();
                 String sp = getIntent()
             .getStringExtra("shortcutPath");
         if (sp != null && new File(sp).exists()) {
@@ -2229,7 +2231,8 @@ android.graphics.Bitmap emoji(String s) {
 
     void topMenu() {
         String[] o = {"📤 ShareMe Send", "📥 ShareMe Receive",
-                      "📁 New Folder", "📄 New File"};
+                      "📁 New Folder", "📄 New File",
+                      "📺 TV Remote"};
         new AlertDialog.Builder(this)
             .setTitle("⋮ Menu")
             .setItems(o, (d, i) -> {
@@ -2237,8 +2240,122 @@ android.graphics.Bitmap emoji(String s) {
                 else if (i == 1) shareMeReceive();
                 else if (i == 2) newFolder();
                 else if (i == 3) newFile();
+                else if (i == 4) tvRemoteScreen();
             }).show();
    }
+        void tvRemoteScreen() {
+        android.widget.LinearLayout main =
+            new android.widget.LinearLayout(this);
+        main.setOrientation(
+            android.widget.LinearLayout.VERTICAL);
+        main.setBackgroundColor(0xFF111111);
+
+        android.widget.LinearLayout top =
+            new android.widget.LinearLayout(this);
+        String[][] tb = {{"⬅️ Back", "4"},
+            {"🏠 Home", "3"}, {"⌨️ Keyboard", "0"},
+            {"▶️ Play", "-1"}, {"⏸️", "-2"}};
+        for (String[] b : tb) {
+            Button btn = new Button(this);
+            btn.setText(b[0]);
+            btn.setLayoutParams(new android.widget
+                .LinearLayout.LayoutParams(0, -2, 1));
+            btn.setOnClickListener(v -> {
+                int k = Integer.parseInt(b[1]);
+                if (k > 0) castTcpCmd("KEY " + k);
+                else if (k == 0) remoteKeyboard();
+                else if (k == -1) remotePlay();
+                else castTcpCmd("PAUSE");
+            });
+            top.addView(btn);
+        }
+        main.addView(top);
+
+        TextView pad = new TextView(this);
+        pad.setText("🖱️ MOUSE PAD\n"
+            + "நகத்துங்க = cursor\nTap = click");
+        pad.setGravity(android.view.Gravity.CENTER);
+        pad.setTextColor(0xFFFFFFFF);
+        pad.setTextSize(22);
+        pad.setBackgroundColor(0xFF263238);
+        pad.setLayoutParams(new android.widget
+            .LinearLayout.LayoutParams(-1, 0, 1));
+        final float[] last = new float[4];
+        pad.setOnTouchListener((v, e) -> {
+            if (e.getAction()
+                    == android.view.MotionEvent.ACTION_DOWN) {
+                last[0] = e.getX(); last[1] = e.getY();
+                last[2] = e.getX(); last[3] = e.getY();
+            } else if (e.getAction()
+                    == android.view.MotionEvent.ACTION_MOVE) {
+                float dx = e.getX() - last[0];
+                float dy = e.getY() - last[1];
+                if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
+                    castTcpCmd("MOUSE " + dx + " " + dy);
+                    last[0] = e.getX(); last[1] = e.getY();
+                }
+            } else if (e.getAction()
+                    == android.view.MotionEvent.ACTION_UP) {
+                if (Math.abs(e.getX() - last[2]) < 15
+                        && Math.abs(e.getY() - last[3]) < 15)
+                    castTcpCmd("CLICK");
+            }
+            return true;
+        });
+        main.addView(pad);
+
+        android.widget.GridLayout joy =
+            new android.widget.GridLayout(this);
+        joy.setColumnCount(3);
+        String[][] jb = {{"", "0"}, {"⬆️", "19"},
+            {"", "0"}, {"⬅️", "21"}, {"OK", "23"},
+            {"➡️", "22"}, {"", "0"}, {"⬇️", "20"},
+            {"", "0"}};
+        for (String[] b : jb) {
+            Button btn = new Button(this);
+            btn.setText(b[0]);
+            btn.setTextSize(24);
+            btn.setLayoutParams(new android.widget
+                .GridLayout.LayoutParams(
+                android.widget.GridLayout.spec(
+                    android.widget.GridLayout.UNDEFINED, 1f),
+                android.widget.GridLayout.spec(
+                    android.widget.GridLayout.UNDEFINED, 1f)));
+            int k = Integer.parseInt(b[1]);
+            if (k > 0) btn.setOnClickListener(
+                v -> castTcpCmd("KEY " + k));
+            joy.addView(btn);
+        }
+        main.addView(joy);
+
+        AlertDialog dlg = new AlertDialog.Builder(this)
+            .setView(main)
+            .setNegativeButton("✖️ Close", null).show();
+        dlg.getWindow().setLayout(-1, -1);
+    }
+
+    void remoteKeyboard() {
+        EditText et = new EditText(this);
+        et.setHint("TV-ல type பண்ண வேண்டியது");
+        new AlertDialog.Builder(this)
+            .setTitle("⌨️ Keyboard")
+            .setView(et)
+            .setPositiveButton("Send", (d, i) ->
+                castTcpCmd("TEXT "
+                    + et.getText().toString()))
+            .setNegativeButton("Cancel", null).show();
+    }
+
+    void remotePlay() {
+        if (marked.isEmpty()) {
+            toast("முதல்ல ❤️ mark பண்ணுங்க மேதாவி");
+            return;
+        }
+        File f = new File(marked.iterator().next());
+        startCastServer(f);
+        castTcpCmd("PLAY http://" + castIp()
+            + ":8767/video");
+    }
     void castToTV(File f) {
         if (f.isDirectory()) {
             toast("Folder TV Play பண்ண முடியாது");
@@ -2251,17 +2368,17 @@ android.graphics.Bitmap emoji(String s) {
             toast("WiFi connect பண்ணுங்க மேதாவி");
             return;
         }
-        castCmd("PLAY http://" + ip + ":8767/video");
+        castTcpCmd("PLAY http://" + ip + ":8767/video");
         toast("📺 TV-க்கு அனுப்பியாச்சு மேதாவி");
         new AlertDialog.Builder(this)
             .setTitle("📺 " + f.getName())
             .setMessage("Mobile தான் remote மேதாவி")
             .setPositiveButton("⏸ Pause",
-                (d, w) -> castCmd("PAUSE"))
+                (d, w) -> castTcpCmd("PAUSE"))
             .setNeutralButton("▶ Play",
-                (d, w) -> castCmd("RESUME"))
+                (d, w) -> castTcpCmd("RESUME"))
             .setNegativeButton("⏹ Stop",
-                (d, w) -> castCmd("STOP"))
+                (d, w) -> castTcpCmd("STOP"))
             .show();
     }
 
@@ -2440,5 +2557,154 @@ android.graphics.Bitmap emoji(String s) {
                 ds.close();
             } catch (Exception e) { }
         }).start();
+    }
+    void startCastTcp() {
+        if (castReceiverOn) return;
+        castReceiverOn = true;
+        new Thread(() -> {
+            try {
+                java.net.DatagramSocket udp =
+                    new java.net.DatagramSocket();
+                udp.setBroadcast(true);
+                byte[] msg = ("VENKATTV|" + Build.MODEL)
+                    .getBytes("UTF-8");
+                while (true) {
+                    udp.send(new java.net.DatagramPacket(
+                        msg, msg.length,
+                        java.net.InetAddress.getByName(
+                            "255.255.255.255"), 9101));
+                    Thread.sleep(1000);
+                }
+            } catch (Exception e) { }
+        }).start();
+        new Thread(() -> {
+            try {
+                java.net.DatagramSocket udp =
+                    new java.net.DatagramSocket(9101);
+                byte[] buf = new byte[256];
+                while (true) {
+                    java.net.DatagramPacket p =
+                        new java.net.DatagramPacket(
+                            buf, buf.length);
+                    udp.receive(p);
+                    String m = new String(p.getData(),
+                        0, p.getLength(), "UTF-8");
+                    String ip = p.getAddress()
+                        .getHostAddress();
+                    if (m.startsWith("VENKATTV|")
+                            && !ip.equals(castIp())
+                            && !ip.equals(tvIp)) {
+                        tvIp = ip;
+                        runOnUiThread(() -> toast(
+                            "📺 TV கிடைச்சது: " + ip));
+                    }
+                }
+            } catch (Exception e) { }
+        }).start();
+        new Thread(() -> {
+            try {
+                java.net.ServerSocket ss =
+                    new java.net.ServerSocket(8766);
+                while (true) {
+                    java.net.Socket s = ss.accept();
+                    java.io.DataInputStream in =
+                        new java.io.DataInputStream(
+                            s.getInputStream());
+                    String msg = in.readUTF();
+                    s.close();
+                    runOnUiThread(() -> handleRemote(msg));
+                }
+            } catch (Exception e) { }
+        }).start();
+    }
+
+    void castTcpCmd(String msg) {
+        if (tvIp == null) {
+            toast("📺 TV கிடைக்கல மேதாவி");
+            return;
+        }
+        new Thread(() -> {
+            try {
+                java.net.Socket s = new java.net.Socket();
+                s.connect(new java.net.InetSocketAddress(
+                    tvIp, 8766), 5000);
+                java.io.DataOutputStream out =
+                    new java.io.DataOutputStream(
+                        s.getOutputStream());
+                out.writeUTF(msg);
+                out.flush();
+                s.close();
+            } catch (Exception e) {
+                runOnUiThread(() -> toast(
+                    "TV connect ஆகல: " + e.getMessage()));
+            }
+        }).start();
+    }
+
+    void handleRemote(String msg) {
+        try {
+            if (msg.startsWith("PLAY "))
+                playRemote(msg.substring(5));
+            else if (msg.equals("PAUSE")
+                    && castView != null) castView.pause();
+            else if (msg.equals("RESUME")
+                    && castView != null) castView.start();
+            else if (msg.equals("STOP")
+                    && castView != null) {
+                castView.stopPlayback(); showHome();
+            }
+            else if (msg.startsWith("KEY ")) {
+                int k = Integer.parseInt(msg.substring(4));
+                dispatchKeyEvent(new android.view.KeyEvent(
+                    android.view.KeyEvent.ACTION_DOWN, k));
+                dispatchKeyEvent(new android.view.KeyEvent(
+                    android.view.KeyEvent.ACTION_UP, k));
+            }
+            else if (msg.startsWith("TEXT ")) {
+                android.view.View v = getCurrentFocus();
+                if (v instanceof EditText) {
+                    EditText et = (EditText) v;
+                    int p = et.getSelectionStart();
+                    et.getText().insert(p, msg.substring(5));
+                } else toast(msg.substring(5));
+            }
+            else if (msg.startsWith("MOUSE ")
+                    || msg.equals("CLICK")) {
+                android.widget.FrameLayout root =
+                    (android.widget.FrameLayout)
+                    getWindow().getDecorView();
+                if (cursorView == null) {
+                    cursorView = new TextView(this);
+                    cursorView.setText("➤");
+                    cursorView.setTextSize(36);
+                    cursorView.setTextColor(0xFFFF0000);
+                    curX = root.getWidth() / 2;
+                    curY = root.getHeight() / 2;
+                    root.addView(cursorView);
+                }
+                if (msg.startsWith("MOUSE ")) {
+                    String[] a = msg.split(" ");
+                    curX += Float.parseFloat(a[1]) * 2;
+                    curY += Float.parseFloat(a[2]) * 2;
+                    curX = Math.max(0, Math.min(curX,
+                        root.getWidth() - 40));
+                    curY = Math.max(0, Math.min(curY,
+                        root.getHeight() - 40));
+                    cursorView.setX(curX);
+                    cursorView.setY(curY);
+                } else {
+                    long t = android.os.SystemClock
+                        .uptimeMillis();
+                    root.dispatchTouchEvent(
+                        android.view.MotionEvent.obtain(
+                        t, t, android.view.MotionEvent
+                        .ACTION_DOWN, curX, curY, 0));
+                    root.dispatchTouchEvent(
+                        android.view.MotionEvent.obtain(
+                        t, t + 50, android.view.MotionEvent
+                        .ACTION_UP, curX, curY, 0));
+                }
+            }
+        } catch (Exception e) { }
     }
 }
