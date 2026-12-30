@@ -66,11 +66,16 @@ public class MainActivity extends Activity {
     File cur;
     boolean inFolder = false, inViewer = false;
     MediaPlayer player;
+    VideoView castView;
+    File castFile;
+    boolean castServerOn = false;
+    boolean castReceiverOn = false;
 
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         askPermission();
+        startCastReceiver();
                 String sp = getIntent()
             .getStringExtra("shortcutPath");
         if (sp != null && new File(sp).exists()) {
@@ -1033,7 +1038,8 @@ lv.setAdapter(new android.widget.BaseAdapter() {
         "Copy","Cut","Share","Bluetooth",
         "Send Hotspot","Receive WiFi","Zip","Unzip",
         "Hide","Unhide","Favorite","Properties",
-        "Select","Select All","Open With","Unselect All"
+        "Select","Select All","Open With","Unselect All",
+        "📺 TV Play"
     };
     GridLayout grid = new GridLayout(this);
     grid.setColumnCount(4);
@@ -1103,6 +1109,7 @@ else if (i == 19) {
     toast("⬜ Unselect all");
     open(cur);
 }
+            else if (i == 20) castToTV(f);
             else toast(names[i] + " coming soon");
         });
         grid.addView(btn);
@@ -2233,3 +2240,205 @@ android.graphics.Bitmap emoji(String s) {
             }).show();
     }
 }
+    void castToTV(File f) {
+        if (f.isDirectory()) {
+            toast("Folder TV Play பண்ண முடியாது");
+            return;
+        }
+        castFile = f;
+        startCastServer();
+        String ip = castIp();
+        if (ip == null) {
+            toast("WiFi connect பண்ணுங்க மேதாவி");
+            return;
+        }
+        castCmd("PLAY http://" + ip + ":8767/video");
+        toast("📺 TV-க்கு அனுப்பியாச்சு மேதாவி");
+        new AlertDialog.Builder(this)
+            .setTitle("📺 " + f.getName())
+            .setMessage("Mobile தான் remote மேதாவி")
+            .setPositiveButton("⏸ Pause",
+                (d, w) -> castCmd("PAUSE"))
+            .setNeutralButton("▶ Play",
+                (d, w) -> castCmd("RESUME"))
+            .setNegativeButton("⏹ Stop",
+                (d, w) -> castCmd("STOP"))
+            .show();
+    }
+
+    String castIp() {
+        try {
+            java.util.Enumeration<java.net.NetworkInterface>
+                list = java.net.NetworkInterface
+                    .getNetworkInterfaces();
+            while (list.hasMoreElements()) {
+                java.net.NetworkInterface ni =
+                    list.nextElement();
+                if (!ni.isUp() || ni.isLoopback())
+                    continue;
+                java.util.Enumeration<java.net.InetAddress>
+                    addrs = ni.getInetAddresses();
+                while (addrs.hasMoreElements()) {
+                    java.net.InetAddress a =
+                        addrs.nextElement();
+                    if (a instanceof
+                            java.net.Inet4Address
+                            && a.isSiteLocalAddress())
+                        return a.getHostAddress();
+                }
+            }
+        } catch (Exception e) { }
+        return null;
+    }
+
+    void startCastServer() {
+        if (castServerOn) return;
+        castServerOn = true;
+        new Thread(() -> {
+            try {
+                java.net.ServerSocket ss =
+                    new java.net.ServerSocket(8767);
+                while (true) {
+                    java.net.Socket s = ss.accept();
+                    new Thread(() -> serveCast(s))
+                        .start();
+                }
+            } catch (Exception e) {
+                castServerOn = false;
+            }
+        }).start();
+    }
+
+    void serveCast(java.net.Socket s) {
+        try {
+            java.io.BufferedReader br =
+                new java.io.BufferedReader(
+                    new java.io.InputStreamReader(
+                        s.getInputStream()));
+            String line, range = null;
+            while ((line = br.readLine()) != null
+                    && !line.isEmpty()) {
+                if (line.toLowerCase()
+                        .startsWith("range:"))
+                    range = line;
+            }
+            File f = castFile;
+            long len = f.length();
+            long start = 0, end = len - 1;
+            if (range != null) {
+                String r = range.substring(
+                    range.indexOf('=') + 1).trim();
+                String[] p = r.split("-");
+                if (!p[0].isEmpty())
+                    start = Long.parseLong(p[0]);
+                if (p.length > 1 && !p[1].isEmpty())
+                    end = Long.parseLong(p[1]);
+            }
+            long count = end - start + 1;
+            java.io.OutputStream out =
+                s.getOutputStream();
+            String head = (range == null
+                ? "HTTP/1.1 200 OK\r\n"
+                : "HTTP/1.1 206 Partial Content\r\n")
+                + "Content-Type: video/mp4\r\n"
+                + "Accept-Ranges: bytes\r\n"
+                + "Content-Length: " + count + "\r\n"
+                + (range == null ? ""
+                    : "Content-Range: bytes " + start
+                        + "-" + end + "/" + len + "\r\n")
+                + "\r\n";
+            out.write(head.getBytes("UTF-8"));
+            java.io.RandomAccessFile raf =
+                new java.io.RandomAccessFile(f, "r");
+            raf.seek(start);
+            byte[] buf = new byte[65536];
+            long left = count;
+            while (left > 0) {
+                int n = raf.read(buf, 0,
+                    (int) Math.min(buf.length, left));
+                if (n < 0) break;
+                out.write(buf, 0, n);
+                left -= n;
+            }
+            raf.close();
+            out.flush();
+            s.close();
+        } catch (Exception e) {
+            try { s.close(); } catch (Exception x) { }
+        }
+    }
+    
+    void startCastReceiver() {
+        if (castReceiverOn) return;
+        castReceiverOn = true;
+        new Thread(() -> {
+            try {
+                java.net.DatagramSocket ds =
+                    new java.net.DatagramSocket(8766);
+                byte[] buf = new byte[4096];
+                while (true) {
+                    java.net.DatagramPacket p =
+                        new java.net.DatagramPacket(
+                            buf, buf.length);
+                    ds.receive(p);
+                    String msg = new String(p.getData(),
+                        0, p.getLength(), "UTF-8").trim();
+                    runOnUiThread(() -> {
+                        if (msg.startsWith("PLAY "))
+                            playRemote(msg.substring(5));
+                        else if (msg.equals("PAUSE")
+                                && castView != null)
+                            castView.pause();
+                        else if (msg.equals("RESUME")
+                                && castView != null)
+                            castView.start();
+                        else if (msg.equals("STOP")
+                                && castView != null) {
+                            castView.stopPlayback();
+                            showHome();
+                        }
+                    });
+                }
+            } catch (Exception e) { }
+        }).start();
+    }
+
+    void playRemote(String url) {
+        inViewer = true;
+        castView = new VideoView(this);
+        castView.setBackgroundColor(0xFF000000);
+        castView.setVideoURI(Uri.parse(url));
+        castView.setOnPreparedListener(mp -> {
+            mp.setLooping(false);
+            castView.start();
+        });
+        castView.setOnErrorListener((mp, a, b) -> {
+            toast("TV Play ஆகல மேதாவி");
+            return true;
+        });
+        castView.setOnClickListener(v -> {
+            if (castView.isPlaying()) castView.pause();
+            else castView.start();
+        });
+        setContentView(castView);
+        getWindow().addFlags(
+            android.view.WindowManager
+            .LayoutParams.FLAG_KEEP_SCREEN_ON);
+        toast("📺 TV Play ஆகுது மேதாவி");
+    }
+
+    void castCmd(String msg) {
+        new Thread(() -> {
+            try {
+                java.net.DatagramSocket ds =
+                    new java.net.DatagramSocket();
+                ds.setBroadcast(true);
+                byte[] data = msg.getBytes("UTF-8");
+                ds.send(new java.net.DatagramPacket(
+                    data, data.length,
+                    java.net.InetAddress.getByName(
+                        "255.255.255.255"), 8766));
+                ds.close();
+            } catch (Exception e) { }
+        }).start();
+    }
