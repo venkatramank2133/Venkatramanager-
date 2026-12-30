@@ -62,7 +62,6 @@ public class MainActivity extends Activity {
         "File","Search","Zip / Send","Media","Storage",
         "Recycle / Recent","Properties","Editor","Player","Settings"
     };
-
     File cur;
     boolean inFolder = false, inViewer = false;
     MediaPlayer player;
@@ -99,7 +98,6 @@ public class MainActivity extends Activity {
             }
         } else showHome();
     }
-
     void askPermission() {
         if (Build.VERSION.SDK_INT >= 30 &&
             !Environment.isExternalStorageManager()) {
@@ -119,11 +117,9 @@ public class MainActivity extends Activity {
         img.setImageResource(R.drawable.home);
         img.setScaleType(ImageView.ScaleType.FIT_XY);
         root.addView(img, new FrameLayout.LayoutParams(-1, -1));
-
         int W = getResources().getDisplayMetrics().widthPixels;
         int H = getResources().getDisplayMetrics().heightPixels;
         SharedPreferences sp = getSharedPreferences("pos", 0);
-
         for (int zone = 0; zone < 10; zone++) {
             final int z = zone;
                         if (z == 0 || z == 1 || z == 2 ||
@@ -197,8 +193,7 @@ FrameLayout.LayoutParams llp =
 llp.leftMargin = lp.leftMargin - 35;
 llp.topMargin = lp.topMargin + 145;
 root.addView(lab, llp);    
-        }
-        
+        }   
         Button back = new Button(this);
         back.setText("⬅");
         back.setTextSize(18);
@@ -212,7 +207,6 @@ root.addView(lab, llp);
         root.addView(back, lp);
         setContentView(root);
     }
-
     void showTools(int zone) {
                 java.util.List<String> nm =
             new java.util.ArrayList<>();
@@ -237,15 +231,13 @@ root.addView(lab, llp);
             .setTitle(title[zone])
             .setItems(names, (d, i) ->
                 tool(zone, idx.get(i)))
-            .create();
-                        
+            .create();            
         dlg.show();
         dlg.getWindow().setBackgroundDrawable(
             new android.graphics.drawable
             .ColorDrawable(0x00000000));
         dlg.getWindow().setDimAmount(0f);
     }
-
     void tool(int zone, int i) {
         File sd = Environment.getExternalStorageDirectory();
         if (zone == 3) {
@@ -296,8 +288,6 @@ void findVideos(File d, List<File> out) {
                 n.endsWith(".3gp") || n.endsWith(".avi") ||
                 n.endsWith(".webm")) out.add(f);
         }
-    }
-}
         void storage(int i) {
         File sd = Environment.getExternalStorageDirectory();
         if (i == 10) { toast("File long press panni 9 Send Hotspot azhuthunga"); open(sd); return; }
@@ -408,9 +398,6 @@ void findVideos(File d, List<File> out) {
                      n.endsWith(".cache")) {
                 if (f.delete()) c[0]++;
             }
-        }
-    }
-
     void scanBig(File d, int depth, List<File> out) {
         if (depth > 4 || out.size() > 2000) return;
         File[] s = d.listFiles();
@@ -419,7 +406,6 @@ void findVideos(File d, List<File> out) {
             if (f.isDirectory()) scanBig(f, depth+1, out);
             else if (f.length() > 1024*1024) out.add(f);
         }
-    }
 void showFiles(String title, java.util.List<File> list) {
     android.widget.LinearLayout root =
         new android.widget.LinearLayout(this);
@@ -483,7 +469,6 @@ void showFiles(String title, java.util.List<File> list) {
         else if (i == 8) scannerTool();
         else toast("🛠️ இது அடுத்த bundle-ல வரும்");
     }
-
     void textEditor(int type) {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -514,8 +499,7 @@ void showFiles(String title, java.util.List<File> list) {
             -1, 0, 1));
         root.addView(save);
         setContentView(root);
-    }
-     
+    }  
             void textEditor(File f) {
         float[] fontSize = {8f};
         LinearLayout root = new LinearLayout(this);
@@ -738,13 +722,13 @@ void showFiles(String title, java.util.List<File> list) {
         ScrollView scroll = new ScrollView(this);
         scroll.addView(hsv);
         root.addView(topRow);
-                        name.setSingleLine(true);
+        name.setSingleLine(true);
         find.setSingleLine(true);
         repl.setSingleLine(true);
         from.setSingleLine(true);
         to.setSingleLine(true);
         for (Button b : new Button[]{bMinus, bPlus, save, bMenu,
-                bFind, bPrev, bRep, bAll, bSel, bDel, bLineRep}) {
+            bFind, bPrev, bRep, bAll, bSel, bDel, bLineRep}) {
             b.setMinWidth(0);
             b.setMinimumWidth(0);
             b.setMinHeight(0);
@@ -762,39 +746,6 @@ void showFiles(String title, java.util.List<File> list) {
         root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
         setContentView(root);
     }
-    void photoEditor() {
-        toast("🖼️ Photo file-அ நீளமா அழுத்தி Open பண்ணுங்க");
-    }
-
-    android.media.MediaRecorder rec;
-    void voiceRecord() {
-        if (rec == null) {
-            try {
-                File f = new File(android.os.Environment
-                    .getExternalStorageDirectory(),
-                    "Voice_" + System.currentTimeMillis() + ".m4a");
-                rec = new android.media.MediaRecorder();
-                rec.setAudioSource(
-                    android.media.MediaRecorder.AudioSource.MIC);
-                rec.setOutputFormat(
-                    android.media.MediaRecorder
-                    .OutputFormat.MPEG_4);
-                rec.setAudioEncoder(
-                    android.media.MediaRecorder
-                    .AudioEncoder.AAC);
-                rec.setOutputFile(f.getPath());
-                rec.prepare(); rec.start();
-                toast("🔴 Recording... மறுபடி தொட்டா Stop");
-            } catch (Exception e) {
-                toast("Mic permission வேணும்");
-                rec = null;
-            }
-        } else {
-            rec.stop(); rec.release(); rec = null;
-            toast("✅ Voice Save ஆச்சு");
-        }
-    }
-
     void pdfTool() {
         EditText et = new EditText(this);
         et.setHint("PDF-ல வர வேண்டிய text");
@@ -826,7 +777,6 @@ void showFiles(String title, java.util.List<File> list) {
             })
             .setNegativeButton("Cancel", null).show();
     }
-
     void qrTool() {
         EditText et = new EditText(this);
         et.setHint("QR-ல வர வேண்டிய text / link");
@@ -836,7 +786,6 @@ void showFiles(String title, java.util.List<File> list) {
                 toast("QR: " + et.getText().toString()))
             .setNegativeButton("Cancel", null).show();
     }
-
     void scannerTool(){
         try {
             startActivity(new android.content.Intent(
@@ -871,7 +820,6 @@ void showFiles(String title, java.util.List<File> list) {
         paste.setText("📋");
         paste.setOnClickListener(v -> pasteFile());
         top.addView(paste);
-
         Button heart = new Button(this);
         heart.setText(selectMode ? "❤️✓" : "🎁");
         heart.setOnClickListener(v -> {
@@ -1032,7 +980,6 @@ lv.setAdapter(new android.widget.BaseAdapter() {
                 }
             }).show();
     }
-    
         void fileOptions(File f) {
     String[] names = {
         "Open","Rename","Delete","🔥 Shred",
@@ -1192,8 +1139,7 @@ void sendHotspot(File f) {
     void endProg() {
         runOnUiThread(() -> { if (progDlg != null) progDlg.dismiss(); });
     }
-    
-void receiveWifi() {
+   void receiveWifi() {
     toast("Sender Hotspot-ku connect panniyacha? Receiving...");
     new Thread(() -> {
         try {
@@ -1223,7 +1169,6 @@ void receiveWifi() {
         }
     }).start();
 }
-
 void shredAsk(File f) {
     new AlertDialog.Builder(this)
         .setTitle("🔥 Shred Delete")
@@ -1234,7 +1179,6 @@ void shredAsk(File f) {
         }).start())
         .setNegativeButton("Cancel", null).show();
 }
-
 boolean shredDelete(File f) {
     try {
         if (f.isDirectory()) {
@@ -1276,7 +1220,6 @@ boolean shredDelete(File f) {
             })
             .setNegativeButton("Cancel", null).show();
     }
-
     void deleteAsk(File f) {
         new AlertDialog.Builder(this)
             .setTitle("Delete?")
@@ -1288,7 +1231,6 @@ boolean shredDelete(File f) {
             })
             .setNegativeButton("Cancel", null).show();
     }
-
     void deleteAll(File f) {
         if (f.isDirectory()) {
             File[] s = f.listFiles();
@@ -1296,7 +1238,6 @@ boolean shredDelete(File f) {
         }
         f.delete();
     }
-
     void pasteFile() {
         try {
             if (!clipList.isEmpty()) {
@@ -1321,8 +1262,6 @@ boolean shredDelete(File f) {
         } catch (Exception e) {
             toast("Paste ஆகல: " + e.getMessage());
         }
-    }
-
     void copyAll(File src, File dest) throws Exception {
         if (src.isDirectory()) {
             dest.mkdirs();
@@ -1341,13 +1280,11 @@ boolean shredDelete(File f) {
             in.close(); out.close();
         }
     }
-
     java.util.ArrayList<File> markedFiles() {
         java.util.ArrayList<File> r = new java.util.ArrayList<>();
         for (String s : marked) r.add(new File(s));
         return r;
     }
-
     void heartMenu() {
         String[] o = {"Open","Rename","Delete","Cut","Copy",
             "Properties","Select All","Unselect",
@@ -1428,7 +1365,6 @@ boolean shredDelete(File f) {
                 else if (i == 10) unzipFile(f);
             }).show();
     }
-
     void archiveViewer(File f) {
         try {
             java.util.zip.ZipFile z = new java.util.zip.ZipFile(f);
@@ -1454,7 +1390,6 @@ boolean shredDelete(File f) {
             toast("Zip file இல்ல");
         }
     }
-
     void zipSelected(java.util.ArrayList<File> sel) {
         try {
             File out = new File(cur, "Archive.zip");
@@ -1469,8 +1404,6 @@ boolean shredDelete(File f) {
         } catch (Exception ex) {
             toast("Zip ஆகல: " + ex.getMessage());
         }
-    }
-
     void zipAdd(java.util.zip.ZipOutputStream z, File f,
                 String name) throws Exception {
         if (f.isDirectory()) {
@@ -1486,8 +1419,6 @@ boolean shredDelete(File f) {
                 z.write(buf, 0, len);
             in.close(); z.closeEntry();
         }
-    }
-
     void unzipFile(File f) {
         try {
             String n = f.getName().replace(".zip", "");
@@ -1516,8 +1447,6 @@ boolean shredDelete(File f) {
         } catch (Exception ex) {
             toast("Unzip ஆகல: " + ex.getMessage());
         }
-    }
-
     void openFile(File f) {
         inViewer = true;
         String n = f.getName().toLowerCase();
@@ -1634,7 +1563,6 @@ boolean shredDelete(File f) {
                         try { mp.seekTo(p); }
                         catch (Exception e) {}
                     }
-                }
                 public void onStartTrackingTouch(
                     android.widget.SeekBar s) {}
                 public void onStopTrackingTouch(
