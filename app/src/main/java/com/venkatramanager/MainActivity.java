@@ -2254,7 +2254,7 @@ android.graphics.Bitmap emoji(String s) {
             new android.widget.LinearLayout(this);
         String[][] tb = {{"⬅️ Back", "4"},
             {"🏠 Home", "3"}, {"⌨️ Keyboard", "0"},
-            {"▶️ Play", "-1"}, {"⏸️", "-2"}};
+            {"▶️ Play", "-1"}, {"⏸️", "-2"},
             {"✖️", "-3"}};
         for (String[] b : tb) {
             Button btn = new Button(this);
