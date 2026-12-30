@@ -2352,7 +2352,8 @@ android.graphics.Bitmap emoji(String s) {
             return;
         }
         File f = new File(marked.iterator().next());
-        startCastServer(f);
+        castFile = f;
+        startCastServer();
         castTcpCmd("PLAY http://" + castIp()
             + ":8767/video");
     }
